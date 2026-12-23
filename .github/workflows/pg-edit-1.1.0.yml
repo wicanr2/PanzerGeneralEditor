@@ -1,0 +1,145 @@
+name: PGEdit v1.1.0 Windows x64
+on:
+  push:
+    branches: [release/v1.1.0]
+    paths: ['.github/workflows/pg-edit-1.1.0.yml']
+permissions: {}
+concurrency: pgedit-v1.1.0
+env:
+  SOURCE: f6cbd5572e792b75aae86e1156dc1cef76183830
+  PACKAGE: PGEdit.Avalonia-1.1.0-win-x64.zip
+  DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+jobs:
+  verify:
+    if: github.repository == 'wicanr2/PanzerGeneralEditor'
+    runs-on: windows-2022
+    timeout-minutes: 18
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: f6cbd5572e792b75aae86e1156dc1cef76183830
+          persist-credentials: false
+      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9
+        with:
+          dotnet-version: '8.0.x'
+      - name: Check source and run EQP and headless UI regressions
+        shell: pwsh
+        run: |
+          if ((git rev-parse HEAD) -ne $env:SOURCE) { throw 'Unexpected source' }
+          '{"sdk":{"version":"8.0.100","rollForward":"latestFeature"}}' | Set-Content -Encoding utf8 global.json
+          dotnet --version
+          dotnet run --project tests/Issue1 -c Release
+          if ($LASTEXITCODE) { throw 'Regression tests failed' }
+      - name: Build the portable editor and create a ZIP
+        shell: pwsh
+        run: |
+          dotnet publish PGEdit.Avalonia/PGEdit.Avalonia.csproj -c Release -r win-x64 --self-contained true -p:Version=1.1.0 -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o build-output
+          if ($LASTEXITCODE) { throw 'Publish failed' }
+          New-Item -Type Directory stage,dist | Out-Null
+          Copy-Item build-output/PGEdit.Avalonia.exe stage/
+          @'
+          PGEdit.Avalonia v1.1.0 | Windows x64
+          https://github.com/wicanr2/PanzerGeneralEditor
+          Source f6cbd5572e792b75aae86e1156dc1cef76183830
+
+          English
+          Extract the ZIP and run PGEdit.Avalonia.exe. Choose English in the top bar.
+          Select the unit name encoding before opening a copy of PANZEQUP.EQP (Ctrl+O).
+          Check the names. If accents look wrong, change the encoding and reopen.
+          Save each unit with Ctrl+S before selecting another. The first save creates a .bak.
+          Keep the original. Support for every game edition and language is unverified.
+
+          Italiano
+          Estrai lo ZIP, avvia PGEdit.Avalonia.exe e scegli Italiano nella barra in alto.
+          Seleziona la codifica dei nomi prima di aprire una copia di PANZEQUP.EQP (Ctrl+O).
+          Se gli accenti sono errati, cambia codifica e riapri il file.
+          Salva con Ctrl+S prima di cambiare unità. Il primo salvataggio crea un file .bak.
+          Conserva l'originale. Non abbiamo verificato tutte le edizioni e le lingue del gioco.
+
+          繁體中文
+          將 ZIP 解壓縮，執行 PGEdit.Avalonia.exe，在上方選擇繁體中文。
+          請先選擇名稱編碼，再按 Ctrl+O 載入 PANZEQUP.EQP 的副本。若出現亂碼請換編碼後重新開啟。
+          切換單位前按 Ctrl+S 儲存。首次儲存會建立 .bak 備份。請保留原檔，尚未驗證所有遊戲版本與語言。
+          '@ | Set-Content -Encoding utf8BOM stage/README.txt
+          Compress-Archive -Path stage/* -DestinationPath "dist/$env:PACKAGE" -CompressionLevel Optimal
+          Expand-Archive -Path "dist/$env:PACKAGE" -DestinationPath check
+          if ((Get-FileHash check/PGEdit.Avalonia.exe).Hash -ne (Get-FileHash stage/PGEdit.Avalonia.exe).Hash) { throw 'ZIP mismatch' }
+          $digest = (Get-FileHash "dist/$env:PACKAGE" -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$digest  $env:PACKAGE" | Set-Content -Encoding ascii dist/SHA256SUMS.txt
+          Get-Content dist/SHA256SUMS.txt
+      - name: Launch the extracted Windows executable and check its window
+        shell: pwsh
+        run: |
+          $env:PGEDIT_SETTINGS_DIR = Join-Path $env:RUNNER_TEMP 'pg-smoke'
+          $config = Join-Path $env:PGEDIT_SETTINGS_DIR 'PGEdit.Avalonia'
+          New-Item -ItemType Directory -Path $config -Force | Out-Null
+          foreach ($lang in 'it','en','zh-TW') {
+            Set-Content -Encoding utf8 -Path "$config/language.txt" -Value $lang
+            $p = Start-Process (Resolve-Path check/PGEdit.Avalonia.exe).Path -PassThru
+            try {
+              for ($i = 0; $i -lt 60; $i++) {
+                Start-Sleep -Milliseconds 500
+                $p.Refresh()
+                if ($p.HasExited) { throw "Early exit $($p.ExitCode)" }
+                if ($p.MainWindowHandle -ne [IntPtr]::Zero -and $p.MainWindowTitle -match 'PGEdit Avalonia') { break }
+              }
+              $expected = @{ 'it'='Editor di Panzer General'; 'en'='Panzer General Editor'; 'zh-TW'='裝甲元帥修改器' }
+              if (-not $p.MainWindowTitle.StartsWith($expected[$lang])) { throw "Unexpected window for $lang [$($p.MainWindowTitle)]" }
+              Write-Host "PASS $lang $($p.MainWindowTitle)"
+            } finally {
+              if (!$p.HasExited) {
+                [void]$p.CloseMainWindow()
+                if (!$p.WaitForExit(5000)) { $p.Kill() }
+              }
+            }
+          }
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: verified-win-x64
+          path: dist/*
+          if-no-files-found: error
+          retention-days: 2
+          compression-level: 0
+  publish:
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: verified-win-x64
+      - name: Verify checksums and publish the tested build
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          sha256sum --check SHA256SUMS.txt
+          test "$(gh api "repos/$GITHUB_REPOSITORY/commits/master" --jq .sha)" = "$SOURCE"
+          test -z "$(gh api "repos/$GITHUB_REPOSITORY/git/matching-refs/tags/v1.1.0" --jq '.[] | select(.ref=="refs/tags/v1.1.0") | .ref')"
+          cat > notes.md <<'NOTES'
+          **Windows x64 portable edition** · [Download the ZIP](https://github.com/wicanr2/PanzerGeneralEditor/releases/download/v1.1.0/PGEdit.Avalonia-1.1.0-win-x64.zip)
+
+          Extract the ZIP and run **PGEdit.Avalonia.exe**. The .NET runtime is included.
+
+          - Switch between English, Italiano and 繁體中文 without losing your selection or unsaved edits.
+          - Select CP950, CP437, CP850 or Windows-1252 for unit names before opening the file. Unchanged names retain their original bytes.
+          - Review changes before saving. The editor checks the file layout and refuses to overwrite a file that changed on disk.
+
+          **Italiano** — Estrai lo ZIP, avvia PGEdit.Avalonia.exe e scegli Italiano in alto. Prova una copia del file e controlla gli accenti prima di salvare.
+
+          **繁體中文** — 解壓縮後執行 PGEdit.Avalonia.exe，在上方切換語言。請先選好名稱編碼，再開啟裝備檔副本。
+
+          Use a copy of PANZEQUP.EQP. The editor does not automatically identify game editions or encodings. Compatibility with every DOS, Windows 95 and Allied General release has not been verified. No game data files are required to launch the editor.
+
+          [Screenshots and instructions](https://github.com/wicanr2/PanzerGeneralEditor/blob/f6cbd5572e792b75aae86e1156dc1cef76183830/README.md) · [Report a problem](https://github.com/wicanr2/PanzerGeneralEditor/issues)
+          NOTES
+          gh release create v1.1.0 "$PACKAGE" SHA256SUMS.txt --repo "$GITHUB_REPOSITORY" --target "$SOURCE" --title 'PGEdit.Avalonia v1.1.0 — English, Italian and Traditional Chinese' --notes-file notes.md
+          mkdir verify
+          gh release download v1.1.0 -R "$GITHUB_REPOSITORY" --dir verify --pattern "$PACKAGE"
+          cmp "$PACKAGE" "verify/$PACKAGE"
+          echo 'Published ZIP matches the package tested on Windows.'
