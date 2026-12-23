@@ -1,108 +1,87 @@
-# 裝甲元帥編輯器 (Panzer General Editor)
+# Panzer General Editor
 
-針對 **Panzer General (DOS/WIN95)** 與 **Allied General** 的裝備檔
-(`PANZEQUP.EQP`) 編輯器。可讀取與修改每個單位的數值:攻擊力、防禦力、
-射程、偵查、移動量、油量、彈藥、價格等。
+**English** · [繁體中文](README.zh-TW.md) · [Italiano](#italiano)
 
-本 repo 包含兩個版本:
+Edit unit names, attack and defense values, movement, supply and purchase costs in
+`PANZEQUP.EQP` files from **Panzer General** and **Allied General**. The desktop
+editor runs on .NET 8 with Avalonia. The original Windows Forms editor is still
+available in [PGEdit](PGEdit/).
 
-| 版本 | 技術 | 狀態 |
-|---|---|---|
-| **PGEdit.Avalonia** | .NET 8 + Avalonia 11,跨平台 (Win / Linux / macOS) | **主要開發版** |
-| `PGEdit/` (舊版) | WinForms + .NET 4.5,Visual Studio 2012 | 保留不動 |
+![English interface showing the ME262A1 fighter, its combat values and radar chart](images/avalonia-en.png)
 
-兩個版本共用底層解析器 `PGEQReader/`。
+## Try the editor
 
----
+With the .NET 8 SDK installed, run these commands from the repository root.
 
-## PGEdit.Avalonia
-
-![](images/avalonia-light-theme.png)
-
-### 功能
-
-- **雙欄密集排版** — 攻擊/防禦在左,雷達圖、經濟、機動在右;單畫面看完不需捲動。
-- **真實 PG hex 單位圖示** — 解析 `ART/TILEART.DAT` (SSI chunk-based 格式
-  `Indx` / `Vers` / `CPal` / `RLEi`),抽出 256 個 `u###` hex sprite。EQP byte 42
-  (`_little_icon`) 直接 index 進 `Assets/units/u<NN>.png`,跟遊戲中 hex 格子內
-  顯示的 sprite 完全一致。
-- **Dark / Light 主題** — 預設 Notion 風白底藍 accent,可由 `RequestedThemeVariant` 切換。
-- **安全編輯** —
-  - 首次儲存自動產生時間戳記 `.bak` 備份
-  - 寫回前彈出 Diff 對話框列出每筆變更
-  - Undo / Redo (Ctrl+Z / Ctrl+Y),深度 100
-  - `NumericUpDown` 帶 range 驗證,避免亂打字破檔;價格自動修為 12 倍數
-- **能力雷達圖** — 7 軸 (柔/硬/空/海 攻擊 + 地/空/近戰 防禦)。
-- **搜尋與過濾** — 依名稱或類別即時過濾單位列表。
-- **大字體** — 16 px 基準字級、64×64 單位圖示、寬鬆間距,長時間編輯不傷眼。
-- **快捷鍵** — Ctrl+O 開啟 · Ctrl+S 儲存 · Ctrl+Z/Y 復原/重做 · ↑/↓ 上/下一個單位。
-
-### 建置 (Docker,推薦)
-
-不需要本機安裝 .NET SDK:
-
-```bash
-./PGEdit.Avalonia/docker-build.sh linux-x64
-# →  PGEdit.Avalonia/out/linux-x64/PGEdit.Avalonia  (self-contained 單檔)
+```sh
+dotnet build PGEdit.Avalonia -c Release
+dotnet run --project PGEdit.Avalonia -c Release
 ```
 
-其他平台:
+1. Make a working copy of your equipment file. To try the editor without touching a game installation, copy [the sample file](PGEQConsole/PANZEQUP.EQP).
+2. Choose **English**, **Italiano** or **繁體中文** in the top bar. The editor remembers your choice.
+3. Select the unit name encoding below the list, then press **Ctrl+O** to open the copy. If accents or Chinese characters look wrong, change the encoding and reopen the file.
+4. Search by name or unit class. Select a unit, adjust its values and press **Ctrl+S** to review the changes. Save before selecting another unit.
 
-| 目標 | RID |
-|---|---|
-| Windows x64 | `win-x64` |
-| macOS Apple Silicon | `osx-arm64` |
-| macOS Intel | `osx-x64` |
+The first save after opening a file creates a timestamped `.bak` beside it. **Ctrl+Z** and **Ctrl+Y** undo and redo saved changes directly in the open file. The editor keeps up to 100 changes in memory.
 
-### 建置 (本機 .NET 8 SDK)
+## Interface languages
 
-```bash
-cd PGEdit.Avalonia
-dotnet publish -c Release -r <RID> --self-contained -p:PublishSingleFile=true -o ./out
+Switching languages keeps the current selection, search text and unsaved edits. The screenshots show the same unit from the same file. The name **ME262A1** and its values stay the same while the labels change.
+
+### Italiano
+
+Seleziona **Italiano** nella barra in alto. Per cambiare la codifica dei nomi, usa il menu sotto l’elenco delle unità e riapri una copia del file. Verifica gli accenti prima di salvare.
+
+![Interfaccia italiana con il caccia ME262A1 e i valori di attacco e difesa](images/avalonia-it.png)
+
+### 繁體中文
+
+在上方選擇 **繁體中文** 即可切換介面。若單位名稱出現亂碼，請在左下角調整編碼後重新開啟檔案副本。
+
+![繁體中文介面顯示 ME262A1 戰鬥機的攻防數值與能力雷達圖](images/avalonia-zh-TW.png)
+
+## File compatibility
+
+The editor checks the equipment layout when opening a file. **Game edition and text encoding are not detected automatically.** A file can pass the layout checks and still display the wrong characters.
+
+| Target | What has been checked |
+| --- | --- |
+| Panzer General for DOS | Generated files match the 425-record layout documented for the 1.2 floppy edition. Other releases and translations need individual checks. |
+| Panzer General for Windows 95 | Three repository samples passed read/write tests. Their original release versions have not been established. |
+| Allied General for Windows | The documented 1.1 file size matches the samples. File size alone cannot identify the game. |
+
+The regression tests cover the editor. Loading edited files in each original game is still unverified.
+
+- **Layout.** The first two bytes give the little-endian record count. Each record occupies 50 bytes. The editor accepts 2–500 records including the first `RESERVED` record and checks the exact file length. Some mods may use another layout. See the [format notes](doc/PANZEQUPAnalysis.txt).
+- **Unit names.** Choose Big5 (CP950), DOS CP437, DOS CP850 or Windows-1252 before opening a file. The default is CP950. A new name can use up to 19 encoded bytes plus a terminating zero. Unchanged names retain all 20 original bytes.
+- **Cost.** Purchase prices are stored in multiples of 12. The editor rounds an intermediate value up to the next multiple.
+
+## Build and test
+
+Run the regression suite from the repository root. It uses temporary copies of three sample files, generated encoding cases and a headless Avalonia window. It checks byte preservation, invalid input, language switching, confirmation, backups, undo and redo.
+
+```sh
+dotnet run --project tests/Issue1 -c Release
 ```
 
-### 目錄結構
+To build a self-contained desktop executable, choose a runtime identifier such as `win-x64`, `linux-x64`, `osx-arm64` or `osx-x64`.
 
-```
-PGEdit.Avalonia/
-├── PGEdit.Avalonia.csproj      .NET 8 SDK-style;link 引用 PGEQReader source
-├── Program.cs, App.axaml/.cs   進入點 + Fluent + dark/light palette
-├── Models/                     UnitDto, UnitType, StatBounds, DiffRow
-├── Services/                   EquipmentFileService, BackupService,
-│                               UndoRedoService, UnitIconProvider
-├── ViewModels/                 Main, UnitEditor, UnitListItem
-├── Views/                      MainWindow.axaml, DiffDialog.axaml
-├── Controls/                   StatRadarChart  (自製 Avalonia Control)
-├── Themes/                     AppTheme.axaml  (.card / .h2 / .label utility class)
-└── Assets/units/u000.png ~ u255.png
+```sh
+dotnet publish PGEdit.Avalonia -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o ./out/win-x64
 ```
 
-詳細說明見 [PGEdit.Avalonia/README.md](PGEdit.Avalonia/README.md)。
+For a Linux build with Docker, run `./PGEdit.Avalonia/docker-build.sh linux-x64`. See the [Avalonia guide](PGEdit.Avalonia/README.md) for platform and packaging notes.
 
----
+## Project guide
 
-## 工具 (tools/)
+| Path | Purpose |
+| --- | --- |
+| [PGEdit.Avalonia](PGEdit.Avalonia/) | Desktop UI, unit list, stat sliders, radar chart and save preview |
+| [PGEQReader](PGEQReader/) | Equipment reader shared by the two editors |
+| [Strings.xml](PGEQReader/Localization/Strings.xml) | Shared labels and messages. Keep the same format placeholders in all three languages. |
+| [tests/Issue1](tests/Issue1/) | Regression tests for localization and equipment files |
+| [tools](tools/README.md) | Data exploration and unit icon extraction |
+| [PGEdit](PGEdit/) | Legacy Windows Forms project for Visual Studio 2012 and .NET Framework 4.5 |
 
-`tools/` 目錄提供探勘 PG 資料檔 + 從不同 PG 安裝重抽 unit icon 的腳本:
-
-- `pg-data-explorer.py` — 掃描 PG `DATA/` 或 `ART/` 目錄,輸出每個檔的 magic、
-  entropy、ASCII 字串、hex header 摘要報告。
-- `extract-art-dat.py` — 解析 SSI chunk-based `.DAT` 檔 (`Indx` TOC + `RLEi`
-  RLE-encoded indexed bitmap + `CPal` palette),每個 sprite 輸出一張 PNG。
-- `build-icon-picker.py` + `icon-picker.html` — 產出 self-contained 的 HTML
-  sprite gallery (依尺寸分組,可搜尋、點選指派、匯出 shell 指令)。
-
-詳細說明見 [tools/README.md](tools/README.md)。
-
----
-
-## 舊版 `PGEdit/` (WinForms)
-
-保留不動。需要 Visual Studio 2012 + .NET Framework 4.5 建置,或直接執行
-`PGEdit/prebuilt/PGEdit.exe`。
-
----
-
-## 作者
-
-Chun-Yu Wang (wicanr2@gmail.com)
+Maintained by [Chun-Yu Wang](https://github.com/wicanr2).
