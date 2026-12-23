@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="utf-8"?>
+<strings>
+  <s key="Title" zh-TW="裝甲元帥修改器 — PGEdit Avalonia" en="Panzer General Editor — PGEdit Avalonia" it="Editor di Panzer General — PGEdit Avalonia" />
+  <s key="AppName" zh-TW="裝甲元帥修改器" en="Panzer General Editor" it="Editor di Panzer General" />
+  <s key="Language" zh-TW="介面語言" en="Interface language" it="Lingua dell’interfaccia" />
+  <s key="Open" zh-TW="開啟…" en="Open…" it="Apri…" />
+  <s key="Undo" zh-TW="↶ 復原" en="↶ Undo" it="↶ Annulla" />
+  <s key="Redo" zh-TW="↷ 重做" en="↷ Redo" it="↷ Ripeti" />
+  <s key="Save" zh-TW="儲存修改" en="Save changes" it="Salva modifiche" />
+  <s key="Search" zh-TW="搜尋名稱或類別" en="Search by name or class" it="Cerca per nome o classe" />
+  <s key="Count" zh-TW="共 {0} 個單位" en="Units · {0}" it="Unità · {0}" />
+  <s key="Unit" zh-TW="單位 #{0:000}" en="Unit #{0:000}" it="Unità n. {0:000}" />
+  <s key="Dirty" zh-TW="● 未儲存" en="● Unsaved" it="● Da salvare" />
+  <s key="Attack" zh-TW="攻擊" en="Attack" it="Attacco" />
+  <s key="Defense" zh-TW="防禦" en="Defense" it="Difesa" />
+  <s key="Chart" zh-TW="能力雷達圖" en="Unit profile" it="Profilo dell’unità" />
+  <s key="Economy" zh-TW="經濟與戰術" en="Cost and tactics" it="Costo e tattica" />
+  <s key="Supply" zh-TW="機動與補給" en="Movement and supply" it="Movimento e rifornimenti" />
+  <s key="Advanced" zh-TW="進階資料與原始位元組" en="Advanced and raw bytes" it="Dati avanzati e byte originali" />
+  <s key="Surface" zh-TW="地面或海面單位" en="Surface unit" it="Unità di superficie" />
+  <s key="Unknown1" zh-TW="原始值 b30" en="Raw b30" it="Byte b30" />
+  <s key="Unknown4" zh-TW="原始值 b43" en="Raw b43" it="Byte b43" />
+  <s key="Unknown5" zh-TW="原始值 b45" en="Raw b45" it="Byte b45" />
+  <s key="Name" zh-TW="名稱" en="Name" it="Nome" />
+  <s key="SoftAttack" zh-TW="柔性攻擊" en="Soft attack" it="Att. leggero" />
+  <s key="HardAttack" zh-TW="硬性攻擊" en="Hard attack" it="Att. anticarro" />
+  <s key="AirAttack" zh-TW="對空攻擊" en="Air attack" it="Att. antiaereo" />
+  <s key="NavalAttack" zh-TW="對海攻擊" en="Naval attack" it="Att. navale" />
+  <s key="GroundDefense" zh-TW="對地防禦" en="Ground defense" it="Difesa terrestre" />
+  <s key="AirDefense" zh-TW="對空防禦" en="Air defense" it="Difesa aerea" />
+  <s key="CloseDefense" zh-TW="近戰防禦" en="Close defense" it="Difesa ravvicinata" />
+  <s key="Initiative" zh-TW="啟動值" en="Initiative" it="Iniziativa" />
+  <s key="Range" zh-TW="攻擊範圍" en="Range" it="Gittata" />
+  <s key="Spotting" zh-TW="偵查範圍" en="Spotting" it="Avvistamento" />
+  <s key="Movement" zh-TW="移動量" en="Movement" it="Movimento" />
+  <s key="Fuel" zh-TW="油量" en="Fuel" it="Carburante" />
+  <s key="Ammunition" zh-TW="彈藥量" en="Ammo" it="Munizioni" />
+  <s key="Cost" zh-TW="價格 (×12)" en="Cost (×12)" it="Costo (×12)" />
+  <s key="LevelPression" zh-TW="壓制力" en="Suppression" it="Soppressione" />
+  <s key="InitForce" zh-TW="初始兵力" en="Initial strength" it="Forza iniziale" />
+  <s key="AxisSoft" zh-TW="柔攻" en="SA" it="AL" />
+  <s key="AxisHard" zh-TW="硬攻" en="HA" it="AC" />
+  <s key="AxisAir" zh-TW="空攻" en="AA" it="AA" />
+  <s key="AxisNaval" zh-TW="海攻" en="NA" it="AN" />
+  <s key="AxisGroundDef" zh-TW="地防" en="GD" it="DT" />
+  <s key="AxisAirDef" zh-TW="空防" en="AD" it="DA" />
+  <s key="AxisCloseDef" zh-TW="近防" en="CD" it="DR" />
+  <s key="DiffTitle" zh-TW="確認變更" en="Review changes" it="Verifica modifiche" />
+  <s key="DiffHeading" zh-TW="即將寫回的變更" en="Pending changes" it="Modifiche in sospeso" />
+  <s key="DiffHint" zh-TW="儲存前請核對下列差異。" en="Check the values before saving." it="Controlla i valori prima di salvare." />
+  <s key="Cancel" zh-TW="取消" en="Cancel" it="Annulla" />
+  <s key="Confirm" zh-TW="確認儲存" en="Confirm save" it="Conferma salvataggio" />
+  <s key="NoFile" zh-TW="未開啟檔案" en="No file open" it="Nessun file aperto" />
+  <s key="Ready" zh-TW="按 Ctrl+O 載入 PANZEQUP.EQP" en="Press Ctrl+O to open PANZEQUP.EQP" it="Premi Ctrl+O per aprire PANZEQUP.EQP" />
+  <s key="Pick" zh-TW="選擇 PANZEQUP.EQP" en="Open PANZEQUP.EQP" it="Apri PANZEQUP.EQP" />
+  <s key="Filter" zh-TW="裝備檔 (*.EQP)" en="Equipment files (*.EQP)" it="File equipaggiamento (*.EQP)" />
+  <s key="Loaded" zh-TW="已載入 {0} 個單位 · {1}" en="Loaded {0} units · {1}" it="Unità caricate · {0} · {1}" />
+  <s key="NoChanges" zh-TW="沒有變更可儲存。" en="No changes to save." it="Nessuna modifica da salvare." />
+  <s key="Cancelled" zh-TW="已取消儲存。" en="Save cancelled." it="Salvataggio annullato." />
+  <s key="Backup" zh-TW="已建立備份 → {0}" en="Backup created → {0}" it="Backup creato → {0}" />
+  <s key="Saved" zh-TW="已儲存 #{0:D3} {1}" en="Saved #{0:D3} {1}" it="Salvataggio completato · #{0:D3} {1}" />
+  <s key="Undone" zh-TW="已復原 #{0:D3}" en="Undid changes to #{0:D3}" it="Modifiche annullate · #{0:D3}" />
+  <s key="Redone" zh-TW="已重做 #{0:D3}" en="Redid changes to #{0:D3}" it="Modifiche ripristinate · #{0:D3}" />
+  <s key="Selected" zh-TW="#{0:D3} {1}" en="#{0:D3} {1}" it="#{0:D3} {1}" />
+  <s key="Modified" zh-TW="#{0:D3} {1} · 未儲存變更" en="#{0:D3} {1} · Unsaved changes" it="#{0:D3} {1} · Modifiche da salvare" />
+  <s key="NextEncoding" zh-TW="下次開檔的名稱編碼" en="Name encoding for next open" it="Codifica nomi alla prossima apertura" />
+  <s key="CurrentEncoding" zh-TW="目前編碼 · {0}" en="Current encoding · {0}" it="Codifica attuale · {0}" />
+  <s key="BadFormat" zh-TW="不支援此 EQP 結構，請檢查筆數、保留記錄及檔案長度。" en="Unsupported EQP layout. Check the count, reserved record and file length." it="Formato EQP non supportato. Verifica conteggio, record riservato e dimensione." />
+  <s key="BadEncoding" zh-TW="名稱無法用 {0} 解碼，請換編碼再開檔。" en="A name is invalid in {0}. Select another encoding and reopen." it="Nome non valido in {0}. Cambia codifica e riapri il file." />
+  <s key="BadName" zh-TW="請確認名稱能以 {0} 表示、無空字元且未超過 19 bytes。" en="Use a name encodable in {0}, without NUL, up to 19 bytes." it="Usa un nome valido in {0}, senza NUL, di massimo 19 byte." />
+  <s key="FileError" zh-TW="檔案讀寫失敗或內容已變動。請檢查權限或重新開啟。" en="File access failed or the file changed. Check permissions or reopen." it="Accesso non riuscito o file modificato. Verifica i permessi o riapri il file." />
+  <s key="UnsavedOpen" zh-TW="請先儲存目前的修改，再開啟其他檔案。" en="Save the current changes before opening a file." it="Salva le modifiche prima di aprire un file." />
+  <s key="Type0" zh-TW="步兵團" en="Infantry" it="Fanteria" />
+  <s key="Type1" zh-TW="戰車" en="Tank" it="Carro armato" />
+  <s key="Type2" zh-TW="偵查車" en="Recon" it="Ricognizione" />
+  <s key="Type3" zh-TW="反戰車砲" en="Anti-tank" it="Anticarro" />
+  <s key="Type4" zh-TW="砲兵" en="Artillery" it="Artiglieria" />
+  <s key="Type5" zh-TW="防空砲" en="Anti-aircraft" it="Contraerea mobile" />
+  <s key="Type6" zh-TW="防空高射砲" en="Air defense" it="Difesa aerea" />
+  <s key="Type7" zh-TW="碉堡" en="Fortification" it="Fortificazione" />
+  <s key="Type8" zh-TW="戰鬥機" en="Fighter" it="Caccia" />
+  <s key="Type9" zh-TW="戰術轟炸機" en="Tactical bomber" it="Bombardiere tattico" />
+  <s key="Type10" zh-TW="同溫層轟炸機" en="Level bomber" it="Bombardiere in quota" />
+  <s key="Type11" zh-TW="潛水艇" en="Submarine" it="Sommergibile" />
+  <s key="Type12" zh-TW="驅逐艦" en="Destroyer" it="Cacciatorpediniere" />
+  <s key="Type13" zh-TW="主力艦" en="Battleship" it="Corazzata" />
+  <s key="Type14" zh-TW="航空母艦" en="Aircraft carrier" it="Portaerei" />
+  <s key="Type15" zh-TW="地面運輸車" en="Ground transport" it="Trasporto terrestre" />
+  <s key="Type16" zh-TW="運輸機" en="Air transport" it="Trasporto aereo" />
+  <s key="Type17" zh-TW="運輸船" en="Sea transport" it="Trasporto navale" />
+  <s key="Unknown" zh-TW="未知" en="Unknown" it="Sconosciuto" />
+  <s key="Land" zh-TW="地面／步砲" en="Ground forces" it="Forze di terra" />
+  <s key="Armor" zh-TW="裝甲" en="Armor" it="Corazzati" />
+  <s key="Air" zh-TW="空軍" en="Air force" it="Aviazione" />
+  <s key="Navy" zh-TW="海軍" en="Navy" it="Marina" />
+  <s key="Other" zh-TW="其他" en="Other" it="Altro" />
+  <s key="Move0" zh-TW="履帶" en="Tracked" it="Cingolato" />
+  <s key="Move1" zh-TW="半履帶" en="Half-tracked" it="Semicingolato" />
+  <s key="Move2" zh-TW="輪胎" en="Wheeled" it="Ruotato" />
+  <s key="Move3" zh-TW="徒步" en="On foot" it="A piedi" />
+  <s key="Move4" zh-TW="拖曳" en="Towed" it="Trainato" />
+  <s key="Move5" zh-TW="飛行" en="Air" it="Aereo" />
+  <s key="Move6" zh-TW="航行" en="Sea" it="Navale" />
+  <s key="Move7" zh-TW="全地形" en="All-terrain" it="Fuoristrada" />
+  <s key="HintLimit" zh-TW="{0}，建議不超過 {1}。" en="{0} · Recommended maximum of {1}." it="{0} · Massimo consigliato di {1}." />
+  <s key="HintInitiative" zh-TW="影響攻擊的先後順序。" en="Affects who attacks first." it="Determina chi attacca per primo." />
+  <s key="HintFuel" zh-TW="油量，0 代表無限。" en="Zero means unlimited fuel." it="Zero indica carburante illimitato." />
+  <s key="HintAmmunition" zh-TW="彈藥量，0 代表無限。" en="Zero means unlimited ammo." it="Zero indica munizioni illimitate." />
+  <s key="HintCost" zh-TW="價格會向上調整為 12 的倍數。" en="Rounded up to a multiple of 12." it="Arrotondato per eccesso a un multiplo di 12." />
+  <s key="HintLevelPression" zh-TW="同溫層轟炸機的壓制力，僅修改 b29。" en="Level bomber suppression. Edits b29 only." it="Soppressione del bombardiere in quota. Modifica solo b29." />
+  <s key="HintName" zh-TW="改名限 19 bytes，保留結尾 NUL。未改名則保留原始 20 bytes。" en="New names allow 19 bytes plus NUL. Unchanged names keep all 20 bytes." it="Nuovi nomi di massimo 19 byte più NUL. I nomi invariati mantengono tutti i 20 byte." />
+  <s key="Glyph0" zh-TW="步" en="I" it="F" />
+  <s key="Glyph1" zh-TW="甲" en="T" it="C" />
+  <s key="Glyph2" zh-TW="偵" en="R" it="R" />
+  <s key="Glyph3" zh-TW="反" en="AT" it="AC" />
+  <s key="Glyph4" zh-TW="砲" en="A" it="A" />
+  <s key="Glyph5" zh-TW="防" en="AA" it="CA" />
+  <s key="Glyph6" zh-TW="高" en="AD" it="DA" />
+  <s key="Glyph7" zh-TW="堡" en="F" it="F" />
+  <s key="Glyph8" zh-TW="鬥" en="F" it="C" />
+  <s key="Glyph9" zh-TW="炸" en="B" it="B" />
+  <s key="Glyph10" zh-TW="層" en="L" it="Q" />
+  <s key="Glyph11" zh-TW="潛" en="S" it="S" />
+  <s key="Glyph12" zh-TW="驅" en="D" it="C" />
+  <s key="Glyph13" zh-TW="艦" en="B" it="N" />
+  <s key="Glyph14" zh-TW="航" en="C" it="P" />
+  <s key="Glyph15" zh-TW="車" en="T" it="T" />
+  <s key="Glyph16" zh-TW="運" en="A" it="A" />
+  <s key="Glyph17" zh-TW="船" en="S" it="N" />
+</strings>

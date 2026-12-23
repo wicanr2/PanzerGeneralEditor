@@ -8,7 +8,11 @@ namespace PGEdit.Avalonia;
 
 public class App : Application
 {
-    public override void Initialize() => AvaloniaXamlLoader.Load(this);
+    public override void Initialize()
+    {
+        AvaloniaXamlLoader.Load(this);
+        Ui.Initialize();
+    }
 
     public override void OnFrameworkInitializationCompleted()
     {

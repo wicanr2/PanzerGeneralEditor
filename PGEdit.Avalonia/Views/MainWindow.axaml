@@ -8,7 +8,7 @@
         d:DesignWidth="1280" d:DesignHeight="780"
         x:Class="PGEdit.Avalonia.Views.MainWindow"
         x:DataType="vm:MainWindowViewModel"
-        Title="裝甲元帥修改器 — PGEdit Avalonia"
+        Title="{DynamicResource Ui.Title}"
         Width="1280" Height="780"
         MinWidth="1100" MinHeight="700">
 
@@ -29,27 +29,32 @@
                 BorderBrush="{DynamicResource OutlineBrush}"
                 BorderThickness="0,0,0,1"
                 Padding="14,8">
-            <Grid ColumnDefinitions="Auto,*,Auto">
-                <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="10">
-                    <TextBlock Text="装" FontSize="24"
+            <Grid ColumnDefinitions="*,Auto">
+                <Grid Grid.Column="0" ColumnDefinitions="Auto,*" Margin="0,0,8,0">
+                    <TextBlock Text="PG" FontSize="24"
                                Foreground="{DynamicResource AccentBrush}"
                                VerticalAlignment="Center" />
-                    <StackPanel VerticalAlignment="Center">
-                        <TextBlock Classes="h1" Text="裝甲元帥修改器" />
-                        <TextBlock Classes="hint" Text="{Binding FilePath, FallbackValue='未開啟檔案'}" />
+                    <StackPanel Grid.Column="1" Margin="10,0,0,0" VerticalAlignment="Center">
+                        <TextBlock Classes="h1" Text="{DynamicResource Ui.AppName}" />
+                        <TextBlock Classes="hint" Text="{Binding FileLabel}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding FileLabel}" />
                     </StackPanel>
-                </StackPanel>
+                </Grid>
 
-                <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6"
+                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6"
                             VerticalAlignment="Center">
-                    <Button Classes="ghost" Content="開啟…" Command="{Binding OpenCommand}"
+                    <ComboBox x:Name="LanguagePicker" Width="135"
+                              ItemsSource="{Binding Languages}"
+                              SelectedIndex="{Binding LanguageIndex, Mode=TwoWay}"
+                              ToolTip.Tip="{DynamicResource Ui.Language}"
+                              AutomationProperties.Name="{DynamicResource Ui.Language}" />
+                    <Button Classes="ghost" Content="{DynamicResource Ui.Open}" Command="{Binding OpenCommand}"
                             ToolTip.Tip="Ctrl+O" />
-                    <Button Classes="ghost" Content="↶ 復原" Command="{Binding UndoCommand}"
+                    <Button Classes="ghost" Content="{DynamicResource Ui.Undo}" Command="{Binding UndoCommand}"
                             ToolTip.Tip="Ctrl+Z" />
-                    <Button Classes="ghost" Content="↷ 重做" Command="{Binding RedoCommand}"
+                    <Button Classes="ghost" Content="{DynamicResource Ui.Redo}" Command="{Binding RedoCommand}"
                             ToolTip.Tip="Ctrl+Y" />
                     <Border Width="1" Background="{DynamicResource OutlineBrush}" Margin="4,4" />
-                    <Button Classes="primary" Content="儲存修改"
+                    <Button Classes="primary" Content="{DynamicResource Ui.Save}"
                             Command="{Binding SaveCommand}"
                             ToolTip.Tip="Ctrl+S" />
                 </StackPanel>
@@ -65,13 +70,20 @@
                     BorderBrush="{DynamicResource OutlineBrush}"
                     BorderThickness="0,0,1,0">
                 <DockPanel Margin="10,8">
+                    <StackPanel DockPanel.Dock="Bottom" Margin="4,6,4,0" Spacing="3">
+                        <TextBlock Classes="hint" Text="{DynamicResource Ui.NextEncoding}" />
+                        <ComboBox HorizontalAlignment="Stretch" ItemsSource="{Binding Encodings}"
+                                  AutomationProperties.Name="{DynamicResource Ui.NextEncoding}"
+                                  SelectedIndex="{Binding EncodingIndex, Mode=TwoWay}" />
+                        <TextBlock Classes="hint" Text="{Binding ActiveEncoding}" IsVisible="{Binding HasFile}" />
+                    </StackPanel>
                     <TextBox DockPanel.Dock="Top"
-                             Watermark="🔍  搜尋單位 (名稱 / 類別)"
+                             Watermark="{DynamicResource Ui.Search}"
                              Text="{Binding SearchQuery, Mode=TwoWay}"
                              Margin="0,0,0,6" />
                     <TextBlock DockPanel.Dock="Top"
                                Classes="hint" Margin="4,0,0,4"
-                               Text="{Binding Units.Count, StringFormat='共 {0} 個單位'}" />
+                               Text="{Binding UnitCount}" />
                     <ListBox ItemsSource="{Binding FilteredUnits}"
                              SelectedItem="{Binding SelectedUnit, Mode=TwoWay}"
                              Background="Transparent"
@@ -80,11 +92,11 @@
                             <DataTemplate x:DataType="vm:UnitListItemViewModel">
                                 <Grid ColumnDefinitions="22,*,Auto" Margin="0,0">
                                     <Border Grid.Column="0"
-                                            Width="20" Height="20"
+                                            Width="22" Height="20"
                                             CornerRadius="4"
                                             Background="{DynamicResource AccentMutedBrush}">
-                                        <TextBlock Text="{Binding Glyph}"
-                                                   FontSize="14"
+                                        <TextBlock Text="{Binding Glyph}" ToolTip.Tip="{Binding TypeName}"
+                                                   FontSize="12"
                                                    FontWeight="SemiBold"
                                                    Foreground="#0B0E12"
                                                    HorizontalAlignment="Center"
@@ -111,13 +123,13 @@
                 </DockPanel>
             </Border>
 
-            <!-- Right: editor (dense 2-column, no scroll) -->
+            <!-- Right: allow vertical scrolling on short displays. -->
             <Grid Grid.Column="1" Margin="10,8"
                   RowDefinitions="Auto,*,Auto" ColumnDefinitions="*">
 
                 <!-- Header row: icon | unit# + name | pills (right next to name) | dirty -->
                 <Border Grid.Row="0" Classes="card" Padding="12,8" Margin="0,0,0,8">
-                    <Grid ColumnDefinitions="Auto,Auto,Auto,*,Auto">
+                    <Grid ColumnDefinitions="Auto,*,Auto,Auto">
                         <Border Grid.Column="0"
                                 Width="64" Height="64"
                                 CornerRadius="8"
@@ -137,13 +149,13 @@
                         </Border>
                         <StackPanel Grid.Column="1" Margin="10,0,0,0" VerticalAlignment="Center">
                             <TextBlock Classes="hint"
-                                       Text="{Binding Editor.Index, StringFormat='Unit #{0:000}'}" />
+                                       Text="{Binding UnitNumber}" />
                             <TextBox Text="{Binding Editor.Name, Mode=TwoWay}"
                                      FontSize="24" FontWeight="SemiBold"
-                                     Padding="6,2" MinWidth="240" MaxLength="20" />
+                                     Padding="6,2" MinWidth="110" ToolTip.Tip="{DynamicResource Tip.Name}" />
                         </StackPanel>
-                        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="4"
-                                    VerticalAlignment="Bottom" Margin="8,0,0,4">
+                        <StackPanel Grid.Column="2" Spacing="4"
+                                    VerticalAlignment="Center" Margin="8,0">
                             <Border Classes="statusPill">
                                 <TextBlock Text="{Binding Editor.TypeName}" FontSize="14" />
                             </Border>
@@ -151,53 +163,54 @@
                                 <TextBlock Text="{Binding Editor.MoveTypeName}" FontSize="14" />
                             </Border>
                         </StackPanel>
-                        <Border Grid.Column="4" Classes="statusPill"
+                        <Border Grid.Column="3" Classes="statusPill"
                                 IsVisible="{Binding Editor.IsDirty}"
                                 Background="{DynamicResource DangerBrush}"
                                 VerticalAlignment="Center">
-                            <TextBlock Text="● 未儲存" FontSize="14" Foreground="White" />
+                            <TextBlock Text="{DynamicResource Ui.Dirty}" FontSize="14" Foreground="White" />
                         </Border>
                     </Grid>
                 </Border>
 
                 <!-- Main body: 2-column dense layout -->
-                <Grid Grid.Row="1" ColumnDefinitions="*,*">
+                <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Disabled">
+                <Grid ColumnDefinitions="*,*" MinHeight="582">
 
                     <!-- LEFT COLUMN: attack + defense (Grid * proportions so they stretch full height) -->
                     <Grid Grid.Column="0" Margin="0,0,4,0" RowDefinitions="4*,3*">
                         <Border Grid.Row="0" Classes="card" Padding="12,10" Margin="0,0,0,8">
                             <StackPanel>
-                                <TextBlock Classes="h2" Text="攻擊" />
-                                <Grid ColumnDefinitions="68,*,64">
+                                <TextBlock Classes="h2" Text="{DynamicResource Ui.Attack}" />
+                                <Grid ColumnDefinitions="144,*,64">
                                     <Grid.RowDefinitions>
-                                        <RowDefinition Height="32" />
-                                        <RowDefinition Height="32" />
-                                        <RowDefinition Height="32" />
-                                        <RowDefinition Height="32" />
+                                        <RowDefinition Height="44" />
+                                        <RowDefinition Height="44" />
+                                        <RowDefinition Height="44" />
+                                        <RowDefinition Height="44" />
                                     </Grid.RowDefinitions>
-                                    <TextBlock Grid.Row="0" Grid.Column="0" Classes="label" Text="柔性攻擊" />
-                                    <Slider  Grid.Row="0" Grid.Column="1" Minimum="0" Maximum="25"
+                                    <TextBlock Grid.Row="0" Grid.Column="0" Classes="label" Text="{DynamicResource Ui.SoftAttack}" ToolTip.Tip="{DynamicResource Tip.SoftAttack}" />
+                                    <Slider MinHeight="0" Height="44" Grid.Row="0" Grid.Column="1" Minimum="0" Maximum="25"
                                              Value="{Binding Editor.SoftAttack, Mode=TwoWay}" />
                                     <NumericUpDown Grid.Row="0" Grid.Column="2" Minimum="0" Maximum="255"
                                                    FormatString="0" ShowButtonSpinner="False"
                                                    Value="{Binding Editor.SoftAttack, Mode=TwoWay}" />
 
-                                    <TextBlock Grid.Row="1" Grid.Column="0" Classes="label" Text="硬性攻擊" />
-                                    <Slider  Grid.Row="1" Grid.Column="1" Minimum="0" Maximum="25"
+                                    <TextBlock Grid.Row="1" Grid.Column="0" Classes="label" Text="{DynamicResource Ui.HardAttack}" ToolTip.Tip="{DynamicResource Tip.HardAttack}" />
+                                    <Slider MinHeight="0" Height="44" Grid.Row="1" Grid.Column="1" Minimum="0" Maximum="25"
                                              Value="{Binding Editor.HardAttack, Mode=TwoWay}" />
                                     <NumericUpDown Grid.Row="1" Grid.Column="2" Minimum="0" Maximum="255"
                                                    FormatString="0" ShowButtonSpinner="False"
                                                    Value="{Binding Editor.HardAttack, Mode=TwoWay}" />
 
-                                    <TextBlock Grid.Row="2" Grid.Column="0" Classes="label" Text="對空攻擊" />
-                                    <Slider  Grid.Row="2" Grid.Column="1" Minimum="0" Maximum="25"
+                                    <TextBlock Grid.Row="2" Grid.Column="0" Classes="label" Text="{DynamicResource Ui.AirAttack}" ToolTip.Tip="{DynamicResource Tip.AirAttack}" />
+                                    <Slider MinHeight="0" Height="44" Grid.Row="2" Grid.Column="1" Minimum="0" Maximum="25"
                                              Value="{Binding Editor.AirAttack, Mode=TwoWay}" />
                                     <NumericUpDown Grid.Row="2" Grid.Column="2" Minimum="0" Maximum="255"
                                                    FormatString="0" ShowButtonSpinner="False"
                                                    Value="{Binding Editor.AirAttack, Mode=TwoWay}" />
 
-                                    <TextBlock Grid.Row="3" Grid.Column="0" Classes="label" Text="對海攻擊" />
-                                    <Slider  Grid.Row="3" Grid.Column="1" Minimum="0" Maximum="25"
+                                    <TextBlock Grid.Row="3" Grid.Column="0" Classes="label" Text="{DynamicResource Ui.NavalAttack}" ToolTip.Tip="{DynamicResource Tip.NavalAttack}" />
+                                    <Slider MinHeight="0" Height="44" Grid.Row="3" Grid.Column="1" Minimum="0" Maximum="25"
                                              Value="{Binding Editor.NavalAttack, Mode=TwoWay}" />
                                     <NumericUpDown Grid.Row="3" Grid.Column="2" Minimum="0" Maximum="255"
                                                    FormatString="0" ShowButtonSpinner="False"
@@ -208,29 +221,29 @@
 
                         <Border Grid.Row="1" Classes="card" Padding="12,10">
                             <StackPanel>
-                                <TextBlock Classes="h2" Text="防禦" />
-                                <Grid ColumnDefinitions="68,*,64">
+                                <TextBlock Classes="h2" Text="{DynamicResource Ui.Defense}" />
+                                <Grid ColumnDefinitions="144,*,64">
                                     <Grid.RowDefinitions>
-                                        <RowDefinition Height="32" />
-                                        <RowDefinition Height="32" />
-                                        <RowDefinition Height="32" />
+                                        <RowDefinition Height="44" />
+                                        <RowDefinition Height="44" />
+                                        <RowDefinition Height="44" />
                                     </Grid.RowDefinitions>
-                                    <TextBlock Grid.Row="0" Grid.Column="0" Classes="label" Text="對地防禦" />
-                                    <Slider  Grid.Row="0" Grid.Column="1" Minimum="0" Maximum="25"
+                                    <TextBlock Grid.Row="0" Grid.Column="0" Classes="label" Text="{DynamicResource Ui.GroundDefense}" ToolTip.Tip="{DynamicResource Tip.GroundDefense}" />
+                                    <Slider MinHeight="0" Height="44" Grid.Row="0" Grid.Column="1" Minimum="0" Maximum="25"
                                              Value="{Binding Editor.GroundDefense, Mode=TwoWay}" />
                                     <NumericUpDown Grid.Row="0" Grid.Column="2" Minimum="0" Maximum="255"
                                                    FormatString="0" ShowButtonSpinner="False"
                                                    Value="{Binding Editor.GroundDefense, Mode=TwoWay}" />
 
-                                    <TextBlock Grid.Row="1" Grid.Column="0" Classes="label" Text="對空防禦" />
-                                    <Slider  Grid.Row="1" Grid.Column="1" Minimum="0" Maximum="25"
+                                    <TextBlock Grid.Row="1" Grid.Column="0" Classes="label" Text="{DynamicResource Ui.AirDefense}" ToolTip.Tip="{DynamicResource Tip.AirDefense}" />
+                                    <Slider MinHeight="0" Height="44" Grid.Row="1" Grid.Column="1" Minimum="0" Maximum="25"
                                              Value="{Binding Editor.AirDefense, Mode=TwoWay}" />
                                     <NumericUpDown Grid.Row="1" Grid.Column="2" Minimum="0" Maximum="255"
                                                    FormatString="0" ShowButtonSpinner="False"
                                                    Value="{Binding Editor.AirDefense, Mode=TwoWay}" />
 
-                                    <TextBlock Grid.Row="2" Grid.Column="0" Classes="label" Text="近戰防禦" />
-                                    <Slider  Grid.Row="2" Grid.Column="1" Minimum="0" Maximum="25"
+                                    <TextBlock Grid.Row="2" Grid.Column="0" Classes="label" Text="{DynamicResource Ui.CloseDefense}" ToolTip.Tip="{DynamicResource Tip.CloseDefense}" />
+                                    <Slider MinHeight="0" Height="44" Grid.Row="2" Grid.Column="1" Minimum="0" Maximum="25"
                                              Value="{Binding Editor.CloseDefense, Mode=TwoWay}" />
                                     <NumericUpDown Grid.Row="2" Grid.Column="2" Minimum="0" Maximum="255"
                                                    FormatString="0" ShowButtonSpinner="False"
@@ -244,7 +257,7 @@
                     <Grid Grid.Column="1" Margin="4,0,0,0" RowDefinitions="Auto,Auto,*">
                         <Border Grid.Row="0" Classes="card" Padding="10,8" Margin="0,0,0,8">
                             <StackPanel>
-                                <TextBlock Classes="h2" Text="能力雷達圖" Margin="0,0,0,4" />
+                                <TextBlock Classes="h2" Text="{DynamicResource Ui.Chart}" Margin="0,0,0,4" />
                                 <ctl:StatRadarChart DataContext="{Binding Editor}"
                                                     Height="140" />
                             </StackPanel>
@@ -252,24 +265,24 @@
 
                         <Border Grid.Row="1" Classes="card" Padding="12,8" Margin="0,0,0,8">
                             <StackPanel>
-                                <TextBlock Classes="h2" Text="經濟 / 戰術" />
-                                <!-- 用 *,8,*,8,* 把欄寬 + gutter 寫明,3 個 NumericUpDown 嚴格等寬 -->
-                                <Grid ColumnDefinitions="*,8,*,8,*">
+                                <TextBlock Classes="h2" Text="{DynamicResource Ui.Economy}" />
+                                <!-- 用 *,8,*,8,* 把欄寬 + gutter 寫明,價格欄位多留一位數的寬度 -->
+                                <Grid ColumnDefinitions="1.25*,8,*,8,*">
                                     <StackPanel Grid.Column="0">
-                                        <TextBlock Classes="label" Text="價格 (×12)" />
+                                        <TextBlock Classes="label" Text="{DynamicResource Ui.Cost}" ToolTip.Tip="{DynamicResource Tip.Cost}" />
                                         <NumericUpDown Minimum="0" Maximum="3060" Increment="12"
                                                        FormatString="0"
                                                        HorizontalAlignment="Stretch"
                                                        Value="{Binding Editor.Cost, Mode=TwoWay}" />
                                     </StackPanel>
                                     <StackPanel Grid.Column="2">
-                                        <TextBlock Classes="label" Text="啟動值" />
+                                        <TextBlock Classes="label" Text="{DynamicResource Ui.Initiative}" ToolTip.Tip="{DynamicResource Tip.Initiative}" />
                                         <NumericUpDown Minimum="0" Maximum="255" FormatString="0"
                                                        HorizontalAlignment="Stretch"
                                                        Value="{Binding Editor.Initiative, Mode=TwoWay}" />
                                     </StackPanel>
                                     <StackPanel Grid.Column="4">
-                                        <TextBlock Classes="label" Text="壓制力" />
+                                        <TextBlock Classes="label" Text="{DynamicResource Ui.LevelPression}" ToolTip.Tip="{DynamicResource Tip.LevelPression}" />
                                         <NumericUpDown Minimum="0" Maximum="255" FormatString="0"
                                                        HorizontalAlignment="Stretch"
                                                        Value="{Binding Editor.LevelPression, Mode=TwoWay}" />
@@ -280,45 +293,45 @@
 
                         <Border Grid.Row="2" Classes="card" Padding="12,10">
                             <StackPanel>
-                                <TextBlock Classes="h2" Text="機動 / 補給" />
-                                <Grid ColumnDefinitions="68,*,64">
+                                <TextBlock Classes="h2" Text="{DynamicResource Ui.Supply}" />
+                                <Grid ColumnDefinitions="144,*,64">
                                     <Grid.RowDefinitions>
-                                        <RowDefinition Height="32" />
-                                        <RowDefinition Height="32" />
-                                        <RowDefinition Height="32" />
-                                        <RowDefinition Height="32" />
-                                        <RowDefinition Height="32" />
+                                        <RowDefinition Height="44" />
+                                        <RowDefinition Height="44" />
+                                        <RowDefinition Height="44" />
+                                        <RowDefinition Height="44" />
+                                        <RowDefinition Height="44" />
                                     </Grid.RowDefinitions>
-                                    <TextBlock Grid.Row="0" Grid.Column="0" Classes="label" Text="移動量" />
-                                    <Slider  Grid.Row="0" Grid.Column="1" Minimum="0" Maximum="10"
+                                    <TextBlock Grid.Row="0" Grid.Column="0" Classes="label" Text="{DynamicResource Ui.Movement}" ToolTip.Tip="{DynamicResource Tip.Movement}" />
+                                    <Slider MinHeight="0" Height="44" Grid.Row="0" Grid.Column="1" Minimum="0" Maximum="10"
                                              Value="{Binding Editor.Movement, Mode=TwoWay}" />
                                     <NumericUpDown Grid.Row="0" Grid.Column="2" Minimum="0" Maximum="255"
                                                    FormatString="0" ShowButtonSpinner="False"
                                                    Value="{Binding Editor.Movement, Mode=TwoWay}" />
 
-                                    <TextBlock Grid.Row="1" Grid.Column="0" Classes="label" Text="偵查範圍" />
-                                    <Slider  Grid.Row="1" Grid.Column="1" Minimum="0" Maximum="5"
+                                    <TextBlock Grid.Row="1" Grid.Column="0" Classes="label" Text="{DynamicResource Ui.Spotting}" ToolTip.Tip="{DynamicResource Tip.Spotting}" />
+                                    <Slider MinHeight="0" Height="44" Grid.Row="1" Grid.Column="1" Minimum="0" Maximum="5"
                                              Value="{Binding Editor.Spotting, Mode=TwoWay}" />
                                     <NumericUpDown Grid.Row="1" Grid.Column="2" Minimum="0" Maximum="255"
                                                    FormatString="0" ShowButtonSpinner="False"
                                                    Value="{Binding Editor.Spotting, Mode=TwoWay}" />
 
-                                    <TextBlock Grid.Row="2" Grid.Column="0" Classes="label" Text="攻擊範圍" />
-                                    <Slider  Grid.Row="2" Grid.Column="1" Minimum="0" Maximum="25"
+                                    <TextBlock Grid.Row="2" Grid.Column="0" Classes="label" Text="{DynamicResource Ui.Range}" ToolTip.Tip="{DynamicResource Tip.Range}" />
+                                    <Slider MinHeight="0" Height="44" Grid.Row="2" Grid.Column="1" Minimum="0" Maximum="25"
                                              Value="{Binding Editor.Range, Mode=TwoWay}" />
                                     <NumericUpDown Grid.Row="2" Grid.Column="2" Minimum="0" Maximum="255"
                                                    FormatString="0" ShowButtonSpinner="False"
                                                    Value="{Binding Editor.Range, Mode=TwoWay}" />
 
-                                    <TextBlock Grid.Row="3" Grid.Column="0" Classes="label" Text="油量" />
-                                    <Slider  Grid.Row="3" Grid.Column="1" Minimum="0" Maximum="100"
+                                    <TextBlock Grid.Row="3" Grid.Column="0" Classes="label" Text="{DynamicResource Ui.Fuel}" ToolTip.Tip="{DynamicResource Tip.Fuel}" />
+                                    <Slider MinHeight="0" Height="44" Grid.Row="3" Grid.Column="1" Minimum="0" Maximum="100"
                                              Value="{Binding Editor.Fuel, Mode=TwoWay}" />
                                     <NumericUpDown Grid.Row="3" Grid.Column="2" Minimum="0" Maximum="255"
                                                    FormatString="0" ShowButtonSpinner="False"
                                                    Value="{Binding Editor.Fuel, Mode=TwoWay}" />
 
-                                    <TextBlock Grid.Row="4" Grid.Column="0" Classes="label" Text="彈藥量" />
-                                    <Slider  Grid.Row="4" Grid.Column="1" Minimum="0" Maximum="100"
+                                    <TextBlock Grid.Row="4" Grid.Column="0" Classes="label" Text="{DynamicResource Ui.Ammunition}" ToolTip.Tip="{DynamicResource Tip.Ammunition}" />
+                                    <Slider MinHeight="0" Height="44" Grid.Row="4" Grid.Column="1" Minimum="0" Maximum="100"
                                              Value="{Binding Editor.Ammunition, Mode=TwoWay}" />
                                     <NumericUpDown Grid.Row="4" Grid.Column="2" Minimum="0" Maximum="255"
                                                    FormatString="0" ShowButtonSpinner="False"
@@ -329,38 +342,40 @@
                     </Grid>
                 </Grid>
 
+                </ScrollViewer>
+
                 <!-- Advanced: collapsible at bottom -->
                 <Expander Grid.Row="2" Margin="0,8,0,0"
-                          Header="進階 / Raw bytes (unknown 欄位)" IsExpanded="False">
+                          Header="{DynamicResource Ui.Advanced}" IsExpanded="False">
                     <Border Classes="card" Padding="12,8">
                         <Grid ColumnDefinitions="*,8,*,8,*,8,*,8,*">
                             <StackPanel Grid.Column="0">
-                                <TextBlock Classes="label" Text="initial force" />
+                                <TextBlock Classes="label" Text="{DynamicResource Ui.InitForce}" />
                                 <NumericUpDown Minimum="0" Maximum="255" FormatString="0"
                                                HorizontalAlignment="Stretch"
                                                Value="{Binding Editor.InitForce, Mode=TwoWay}" />
                             </StackPanel>
                             <StackPanel Grid.Column="2">
-                                <TextBlock Classes="label" Text="ground unit" />
-                                <CheckBox IsChecked="{Binding Editor.IsGroundUnit, Mode=TwoWay}"
-                                          Content="地面單位" />
+                                <TextBlock Classes="label" Text="b34" />
+                                <CheckBox IsChecked="{Binding Editor.IsGroundUnit, Mode=OneWay}" IsEnabled="False"
+                                          Content="{DynamicResource Ui.Surface}" />
                             </StackPanel>
                             <StackPanel Grid.Column="4">
-                                <TextBlock Classes="label" Text="unknown1" />
+                                <TextBlock Classes="label" Text="{DynamicResource Ui.Unknown1}" />
                                 <NumericUpDown Minimum="0" Maximum="65535" FormatString="0"
                                                IsEnabled="False"
                                                HorizontalAlignment="Stretch"
                                                Value="{Binding Editor.Unknown1, Mode=OneWay}" />
                             </StackPanel>
                             <StackPanel Grid.Column="6">
-                                <TextBlock Classes="label" Text="unknown4" />
+                                <TextBlock Classes="label" Text="{DynamicResource Ui.Unknown4}" />
                                 <NumericUpDown Minimum="0" Maximum="255" FormatString="0"
                                                IsEnabled="False"
                                                HorizontalAlignment="Stretch"
                                                Value="{Binding Editor.Unknown4, Mode=OneWay}" />
                             </StackPanel>
                             <StackPanel Grid.Column="8">
-                                <TextBlock Classes="label" Text="unknown5" />
+                                <TextBlock Classes="label" Text="{DynamicResource Ui.Unknown5}" />
                                 <NumericUpDown Minimum="0" Maximum="255" FormatString="0"
                                                IsEnabled="False"
                                                HorizontalAlignment="Stretch"
@@ -379,9 +394,10 @@
                 BorderThickness="0,1,0,0"
                 Padding="14,4">
             <Grid ColumnDefinitions="*,Auto">
-                <TextBlock Grid.Column="0" Text="{Binding StatusMessage}"
+                <TextBlock Grid.Column="0" Text="{Binding StatusMessage}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding StatusMessage}"
                            Classes="hint" VerticalAlignment="Center" />
-                <TextBlock Grid.Column="1" Text="{Binding BackupNotice}"
+                <TextBlock Grid.Column="1" Text="{Binding BackupNotice}" MaxWidth="400" TextTrimming="CharacterEllipsis"
+                           ToolTip.Tip="{Binding BackupNotice}"
                            Foreground="{DynamicResource SuccessBrush}" FontSize="14"
                            IsVisible="{Binding BackupNotice, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
                            VerticalAlignment="Center" />

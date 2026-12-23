@@ -3,7 +3,30 @@
 裝甲元帥修改器 — Modern UX 重寫版,基於 .NET 8 + Avalonia 11。
 
 > 既有 WinForms 版 (`PGEdit/`) 保留不動,本目錄為平行新版。
-> 兩者共用底層 `PGEQReader` 的 .cs source,以 `<Compile Include="..\PGEQReader\*.cs" Link="..." />` 連結;不需修改原 .NET 4.5 csproj。
+> 兩者共用底層 `PGEQReader` 的 .cs source,以 `<Compile Include="..\PGEQReader\*.cs" Link="..." />` 連結;兩個專案都嵌入同一份 XML 字串表。
+
+## Interface language · Lingua dell’interfaccia · 介面語言
+
+Choose **English**, **Italiano** or **繁體中文** in the top bar. The choice is saved locally.
+The selector below the unit list changes the name encoding for the **next file you open**.
+Reopen a copy if names look wrong. Check accented names before editing. A successful
+decode alone cannot identify the edition or code page.
+
+Scegli **Italiano** nella barra in alto. Il selettore sotto l’elenco delle unità imposta
+la codifica dei nomi per il **prossimo file**. Se gli accenti sono errati, cambia codifica
+e riapri una copia del file. Cambiare lingua non traduce i nomi nel gioco.
+
+上方選單會立即切換介面，保留目前編輯內容。首次依系統語言選擇繁中、義文或英文，其後優先讀取
+LocalApplicationData 下的 `PGEdit.Avalonia/language.txt`。無寫入權限時只在本次執行有效。
+`PGEDIT_SETTINGS_DIR` 可覆寫設定根目錄供測試隔離。共用字串在
+`PGEQReader/Localization/Strings.xml`，每個 key 都要有 zh-TW、en 和 it。舊版
+`get_type_name(int)` 保留原行為，另有接受 `EquipmentText` 的多載。
+
+- 左下方可選 CP950（原預設）、437、850、1252，於下次開檔生效。請確認目前編碼及名稱，先用副本試改。
+- 修改名稱上限為 19 bytes，最後保留 NUL。原名不變時保留全部 20 bytes，包括填充及無 NUL 的滿長名稱。
+- 僅接受 2-byte 小端計數、每筆 50 bytes、首筆名稱為 `RESERVED` 加 NUL，總筆數含保留筆為 2–500 的檔案。這是本工具的保守檢查，無法識別發行版本。部分合法變體或模組可能無法開啟。遊戲引擎可能另有限制。
+- 第一次寫入建立 .bak。偵測到外部修改時拒絕寫回。僅編輯 EQP，不更改遊戲執行檔、字型或其他文字資源。
+- 從儲存庫根目錄執行 `dotnet run --project tests/Issue1 -c Release`。測試在暫存目錄操作樣本副本與合成資料，並以 Avalonia Headless 測試語言切換和儲存。需要 .NET 8 及 Skia 原生相依套件。
 
 ## UX 改進對照
 
@@ -116,4 +139,4 @@ docker run --rm -it -v "$PWD":/src -w /src/PGEdit.Avalonia \
 - 單位對比模式 (選 2~3 個單位疊圖)
 - Export / Import preset (JSON)
 - 完整型 Light theme 校色 (現只是反轉 dark)
-- 自動偵測 PG DOS / WIN95 / Allied General 格式差異
+- 自動偵測 PG DOS / WIN95 / Allied General 的版本與編碼（目前只有結構檢查及手選編碼）

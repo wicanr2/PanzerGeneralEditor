@@ -32,22 +32,15 @@ public static class StatBounds
 
     public static string? Hint(string field) => field switch
     {
-        nameof(UnitDto.SoftAttack) => "普通攻擊。建議 ≤ 25 以維持平衡。",
-        nameof(UnitDto.HardAttack) => "裝甲攻擊。建議 ≤ 25 以維持平衡。",
-        nameof(UnitDto.AirAttack) => "對空攻擊。建議 ≤ 25 以維持平衡。",
-        nameof(UnitDto.NavalAttack) => "對海攻擊。建議 ≤ 25 以維持平衡。",
-        nameof(UnitDto.GroundDefense) => "對地防禦。建議 ≤ 25。",
-        nameof(UnitDto.AirDefense) => "對空防禦。建議 ≤ 25。",
-        nameof(UnitDto.CloseDefense) => "近戰防禦。建議 ≤ 25。",
-        nameof(UnitDto.Initiative) => "攻擊啟動值,影響先手判定。",
-        nameof(UnitDto.Range) => "攻擊範圍。建議 ≤ 25。",
-        nameof(UnitDto.Spotting) => "偵查範圍。建議 ≤ 5。",
-        nameof(UnitDto.Movement) => "移動點數。建議 ≤ 10。",
-        nameof(UnitDto.Fuel) => "油量,0 = 無限。",
-        nameof(UnitDto.Ammunition) => "彈藥量,0 = 無限。",
-        nameof(UnitDto.Cost) => "單位購買價格。必為 12 的倍數,非倍數會自動調整。",
-        nameof(UnitDto.LevelPression) => "同溫層轟炸機壓制力。> 50 後效果與 50 相同。",
-        nameof(UnitDto.Name) => "單位名稱,最大 20 bytes (中文約 10 字)。",
+        nameof(UnitDto.SoftAttack) or nameof(UnitDto.HardAttack) or
+        nameof(UnitDto.AirAttack) or nameof(UnitDto.NavalAttack) or
+        nameof(UnitDto.GroundDefense) or nameof(UnitDto.AirDefense) or
+        nameof(UnitDto.CloseDefense) or nameof(UnitDto.Range) or
+        nameof(UnitDto.Spotting) or nameof(UnitDto.Movement)
+            => Ui.Format("HintLimit", Ui.Text[field], Range(field).Soft),
+        nameof(UnitDto.Initiative) or nameof(UnitDto.Fuel) or nameof(UnitDto.Ammunition) or
+        nameof(UnitDto.Cost) or nameof(UnitDto.LevelPression) or nameof(UnitDto.Name)
+            => Ui.Text["Hint" + field],
         _ => null,
     };
 }

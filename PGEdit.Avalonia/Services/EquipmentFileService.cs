@@ -1,31 +1,70 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
+using System.Text;
 using PGEdit.Avalonia.Models;
 using PGEQReader;
 
 namespace PGEdit.Avalonia.Services;
 
-/// <summary>
-/// 包裝原 PGEQReader.pgeq_reader,把 ref int 一堆 getter/setter 變成 UnitDto 進出。
-/// 寫回時走 single-unit write_back,避免一次重寫整個檔案。
-/// </summary>
+// UI language is independent from the codec selected at open time.
 public sealed class EquipmentFileService
 {
-    private readonly pgeq_reader _reader = new();
-    private string? _path;
-    private bool _initialised;
+    private pgeq_reader _reader = new();
+    private Encoding _codec = Encoding.ASCII;
+    private byte[] _image = Array.Empty<byte>();
+    private byte[] _original = Array.Empty<byte>();
+    public string? FilePath { get; private set; }
+    public bool IsLoaded => FilePath != null;
+    public int CodePage => _codec.CodePage;
+    private static int Offset(int i) => pgeq_reader.FirstUnit + i * pgeq_reader.RecordSize;
 
-    public string? FilePath => _path;
-    public bool IsLoaded => _initialised;
-
-    public IReadOnlyList<UnitDto> Open(string path)
+    public IReadOnlyList<UnitDto> Open(string path, int codePage = 950)
     {
-        _reader.set_equ_file(path);
-        _reader.read_equ_file();
-        _path = path;
-        _initialised = true;
+        if (codePage is not (950 or 437 or 850 or 1252))
+            throw new ArgumentOutOfRangeException(nameof(codePage));
+        using var file = File.OpenRead(path);
+        if (file.Length > 2 + pgeq_reader.MaxRecords * pgeq_reader.RecordSize)
+            throw new InvalidDataException();
+        var image = new byte[(int)file.Length];
+        file.ReadExactly(image);
+        var reader = pgeq_reader.FromImage(image);
+        var codec = Encoding.GetEncoding(codePage, EncoderFallback.ExceptionFallback,
+                                          DecoderFallback.ExceptionFallback);
+        // Check every name before replacing a previously loaded document.
+        for (int i = 0; i < reader.get_count(); i++)
+            Decode(image, i, codec);
+        _reader = reader;
+        _image = image;
+        _original = (byte[])image.Clone();
+        _codec = codec;
+        FilePath = path;
         return ReadAll();
     }
+
+    private static string Decode(byte[] bytes, int index, Encoding codec)
+    {
+        var name = bytes.AsSpan(Offset(index), 20);
+        int end = name.IndexOf((byte)0);
+        return codec.GetString(end < 0 ? name : name[..end]);
+    }
+
+    private byte[] NameBytes(UnitDto unit)
+    {
+        int i = unit.Index;
+        if ((uint)i >= _reader.get_count()) throw new ArgumentOutOfRangeException(nameof(unit));
+        // Preserve full-width labels, DBCS aliases and bytes following a NUL, including on Undo.
+        if (unit.Name == Decode(_image, i, _codec)) return _image.AsSpan(Offset(i), 20).ToArray();
+        if (unit.Name == Decode(_original, i, _codec)) return _original.AsSpan(Offset(i), 20).ToArray();
+        if (unit.Name.Contains('\0') || _codec.GetByteCount(unit.Name) > 19)
+            throw new EncoderFallbackException();
+        var result = new byte[20];
+        int length = _codec.GetBytes(unit.Name, result);
+        if (_codec.GetString(result, 0, length) != unit.Name) throw new EncoderFallbackException();
+        return result;
+    }
+
+    public void ValidateName(UnitDto unit) => _ = NameBytes(unit);
 
     public IReadOnlyList<UnitDto> ReadAll()
     {
@@ -38,6 +77,7 @@ public sealed class EquipmentFileService
 
     public UnitDto ReadOne(int i)
     {
+        if ((uint)i >= _reader.get_count()) throw new ArgumentOutOfRangeException(nameof(i));
         int s = 0, h = 0, a = 0, n = 0;
         int gd = 0, ad = 0, cd = 0;
         int fuel = 0, ammo = 0;
@@ -49,7 +89,7 @@ public sealed class EquipmentFileService
         return new UnitDto
         {
             Index = i,
-            Name = _reader.get_unit_name(i)?.TrimEnd('\0') ?? string.Empty,
+            Name = Decode(_image, i, _codec),
             Type = (UnitType)_reader.get_type(i),
             MoveType = (MoveType)_reader.get_move_type(i),
             SoftAttack = s,
@@ -78,20 +118,34 @@ public sealed class EquipmentFileService
 
     public void WriteBack(UnitDto u)
     {
-        if (!_initialised) throw new InvalidOperationException("尚未開啟檔案。");
+        if (FilePath is null) throw new InvalidOperationException(Ui.Text["NoFile"]);
+        var name = NameBytes(u);
+        var pending = pgeq_reader.FromImage(_image);
+        pending.set_attack(u.Index, u.SoftAttack, u.HardAttack, u.AirAttack, u.NavalAttack);
+        pending.set_defense(u.Index, u.GroundDefense, u.AirDefense, u.CloseDefense);
+        pending.set_initiative(u.Index, u.Initiative);
+        pending.set_range(u.Index, u.Range);
+        pending.set_spotting(u.Index, u.Spotting);
+        pending.set_movement(u.Index, u.Movement);
+        pending.set_fuel_ammo(u.Index, u.Fuel, u.Ammunition);
+        pending.set_cost(u.Index, u.Cost);
+        pending.set_level_pression(u.Index, u.LevelPression);
+        pending.set_init_force(u.Index, u.InitForce);
 
-        _reader.set_unit_name(u.Index, u.Name);
-        _reader.set_attack(u.Index, u.SoftAttack, u.HardAttack, u.AirAttack, u.NavalAttack);
-        _reader.set_defense(u.Index, u.GroundDefense, u.AirDefense, u.CloseDefense);
-        _reader.set_initiative(u.Index, u.Initiative);
-        _reader.set_range(u.Index, u.Range);
-        _reader.set_spotting(u.Index, u.Spotting);
-        _reader.set_movement(u.Index, u.Movement);
-        _reader.set_fuel_ammo(u.Index, u.Fuel, u.Ammunition);
-        _reader.set_cost(u.Index, u.Cost);
-        _reader.set_level_pression(u.Index, u.LevelPression);
-        _reader.set_init_force(u.Index, u.InitForce);
-
-        _reader.write_back(u.Index);
+        var record = pending.RecordBytes(u.Index);
+        name.CopyTo(record, 0);
+        using var file = File.Open(FilePath, FileMode.Open, FileAccess.ReadWrite, FileShare.None);
+        if (file.Length != _image.Length) throw new IOException();
+        var next = new byte[_image.Length];
+        file.ReadExactly(next);
+        if (!_image.AsSpan().SequenceEqual(next)) throw new IOException();
+        int offset = Offset(u.Index);
+        if (record.AsSpan().SequenceEqual(next.AsSpan(offset, record.Length))) return;
+        record.CopyTo(next, offset);
+        file.Position = offset;
+        file.Write(record);
+        file.Flush(true);
+        _image = next;
+        _reader = pgeq_reader.FromImage(next);
     }
 }

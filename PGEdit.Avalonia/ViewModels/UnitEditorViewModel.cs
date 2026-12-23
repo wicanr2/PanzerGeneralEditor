@@ -89,11 +89,16 @@ public partial class UnitEditorViewModel : ObservableObject
         {
             _suspendDirty = false;
         }
+        RefreshLanguage();
+        OnPropertyChanged(nameof(IconBitmap));
+        OnPropertyChanged(nameof(HasIconBitmap));
+    }
+
+    public void RefreshLanguage()
+    {
         OnPropertyChanged(nameof(TypeGlyph));
         OnPropertyChanged(nameof(TypeName));
         OnPropertyChanged(nameof(MoveTypeName));
-        OnPropertyChanged(nameof(IconBitmap));
-        OnPropertyChanged(nameof(HasIconBitmap));
     }
 
     public UnitDto ToDto() => new()

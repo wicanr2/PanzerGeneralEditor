@@ -11,7 +11,7 @@ public sealed class UndoRedoService
 {
     public sealed record Entry(int Index, UnitDto Before, UnitDto After);
 
-    private readonly Stack<Entry> _undo = new();
+    private readonly LinkedList<Entry> _undo = new();
     private readonly Stack<Entry> _redo = new();
     private const int MaxDepth = 100;
 
@@ -20,15 +20,16 @@ public sealed class UndoRedoService
 
     public void Push(Entry entry)
     {
-        _undo.Push(entry);
+        _undo.AddLast(entry);
         _redo.Clear();
-        while (_undo.Count > MaxDepth) _ = _undo.ToArray(); // not popping bottom; ignore overflow trim
+        if (_undo.Count > MaxDepth) _undo.RemoveFirst();
     }
 
     public Entry? Undo()
     {
         if (_undo.Count == 0) return null;
-        var e = _undo.Pop();
+        var e = _undo.Last!.Value;
+        _undo.RemoveLast();
         _redo.Push(e);
         return e;
     }
@@ -37,7 +38,7 @@ public sealed class UndoRedoService
     {
         if (_redo.Count == 0) return null;
         var e = _redo.Pop();
-        _undo.Push(e);
+        _undo.AddLast(e);
         return e;
     }
 

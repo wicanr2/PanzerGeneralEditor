@@ -20,6 +20,40 @@ namespace PGEQReader {
 		public string get_file_name() {
 			return equipement_file ;
 		}
+		// Opt-in path. The original WinForms entry points keep their behavior.
+		public string get_type_name(int i, EquipmentText text) {
+			return text.TypeName(i);
+		}
+
+		public const int RecordSize = 50;
+		public const int FirstUnit = 2 + RecordSize;
+		public const int MaxRecords = 500; // includes RESERVED, 499 usable pool slots
+
+		internal static pgeq_reader FromImage(byte[] bytes) {
+			if (bytes.Length < FirstUnit + RecordSize) throw new InvalidDataException();
+			int count = bytes[0] | (bytes[1] << 8);
+			if (count > MaxRecords || bytes.Length != 2 + count * RecordSize ||
+				Encoding.ASCII.GetString(bytes, 2, 9) != "RESERVED\0")
+				throw new InvalidDataException();
+
+			var reader = new pgeq_reader();
+			for (int pos = FirstUnit; pos < bytes.Length; pos += RecordSize) {
+				var record = new byte[RecordSize];
+				Array.Copy(bytes, pos, record, 0, RecordSize);
+				reader.pg_unit_list.add_unit_to_pool(pos, record);
+			}
+			if (reader.get_count() != count - 1) throw new InvalidDataException();
+			reader.init = 1;
+			return reader;
+		}
+
+		// Serialize a copy without writing a path or converting the name through CP950.
+		internal byte[] RecordBytes(int index) {
+			if (index < 0 || index >= get_count()) throw new ArgumentOutOfRangeException("index");
+			pg_unit_list.write_back(index);
+			return (byte[])pg_unit_list.get_alldata(index).Clone();
+		}
+
 		public void read_equ_file() {
 			if (init > 0) return;
             

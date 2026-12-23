@@ -12,6 +12,13 @@ public partial class UnitListItemViewModel : ObservableObject
     [ObservableProperty] private string _name = string.Empty;
     [ObservableProperty] private UnitType _type;
 
+    public void RefreshLanguage()
+    {
+        OnPropertyChanged(nameof(Glyph));
+        OnPropertyChanged(nameof(TypeName));
+        OnPropertyChanged(nameof(Category));
+    }
+
     public string Glyph => UnitTypeRegistry.Glyph(Type);
     public string Category => UnitTypeRegistry.Category(Type);
     public string TypeName => UnitTypeRegistry.DisplayName(Type);

@@ -18,7 +18,7 @@ public sealed class StatRadarChart : Control
     private const double Max = 25;          // 軟上限,符合「建議 ≤ 25」
     private static readonly string[] Labels =
     {
-        "柔攻", "硬攻", "空攻", "海攻", "地防", "空防", "近防"
+        "AxisSoft", "AxisHard", "AxisAir", "AxisNaval", "AxisGroundDef", "AxisAirDef", "AxisCloseDef"
     };
 
     public StatRadarChart()
@@ -71,7 +71,7 @@ public sealed class StatRadarChart : Control
 
             var lx = cx + sin * (radius + 16);
             var ly = cy - cos * (radius + 16);
-            var ftext = new FormattedText(Labels[i], System.Globalization.CultureInfo.CurrentCulture,
+            var ftext = new FormattedText(Ui.Text[Labels[i]], System.Globalization.CultureInfo.CurrentCulture,
                 FlowDirection.LeftToRight, ft, 11, text);
             ctx.DrawText(ftext, new Point(lx - ftext.Width / 2, ly - ftext.Height / 2));
         }

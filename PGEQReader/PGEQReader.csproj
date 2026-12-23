@@ -73,6 +73,10 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="Localization\EquipmentText.cs" />
+    <EmbeddedResource Include="Localization\Strings.xml">
+      <LogicalName>PGEQReader.Strings.xml</LogicalName>
+    </EmbeddedResource>
     <Compile Include="unit_impl.cs" />
     <Compile Include="pgeq_reader.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />

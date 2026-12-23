@@ -20,23 +20,23 @@ public partial class DiffDialog : Window
             if (!EqualityComparer<T>.Default.Equals(b, a))
                 rows.Add(new DiffRow(field, b?.ToString() ?? "", a?.ToString() ?? ""));
         }
-        Add("名稱", before.Name, after.Name);
-        Add("柔性攻擊", before.SoftAttack, after.SoftAttack);
-        Add("硬性攻擊", before.HardAttack, after.HardAttack);
-        Add("對空攻擊", before.AirAttack, after.AirAttack);
-        Add("對海攻擊", before.NavalAttack, after.NavalAttack);
-        Add("對地防禦", before.GroundDefense, after.GroundDefense);
-        Add("對空防禦", before.AirDefense, after.AirDefense);
-        Add("近戰防禦", before.CloseDefense, after.CloseDefense);
-        Add("啟動值", before.Initiative, after.Initiative);
-        Add("攻擊範圍", before.Range, after.Range);
-        Add("偵查範圍", before.Spotting, after.Spotting);
-        Add("移動量", before.Movement, after.Movement);
-        Add("油量", before.Fuel, after.Fuel);
-        Add("彈藥", before.Ammunition, after.Ammunition);
-        Add("價格", before.Cost, after.Cost);
-        Add("壓制力", before.LevelPression, after.LevelPression);
-        Add("初始兵力", before.InitForce, after.InitForce);
+        Add(Ui.Text[nameof(UnitDto.Name)], before.Name, after.Name);
+        Add(Ui.Text[nameof(UnitDto.SoftAttack)], before.SoftAttack, after.SoftAttack);
+        Add(Ui.Text[nameof(UnitDto.HardAttack)], before.HardAttack, after.HardAttack);
+        Add(Ui.Text[nameof(UnitDto.AirAttack)], before.AirAttack, after.AirAttack);
+        Add(Ui.Text[nameof(UnitDto.NavalAttack)], before.NavalAttack, after.NavalAttack);
+        Add(Ui.Text[nameof(UnitDto.GroundDefense)], before.GroundDefense, after.GroundDefense);
+        Add(Ui.Text[nameof(UnitDto.AirDefense)], before.AirDefense, after.AirDefense);
+        Add(Ui.Text[nameof(UnitDto.CloseDefense)], before.CloseDefense, after.CloseDefense);
+        Add(Ui.Text[nameof(UnitDto.Initiative)], before.Initiative, after.Initiative);
+        Add(Ui.Text[nameof(UnitDto.Range)], before.Range, after.Range);
+        Add(Ui.Text[nameof(UnitDto.Spotting)], before.Spotting, after.Spotting);
+        Add(Ui.Text[nameof(UnitDto.Movement)], before.Movement, after.Movement);
+        Add(Ui.Text[nameof(UnitDto.Fuel)], before.Fuel, after.Fuel);
+        Add(Ui.Text[nameof(UnitDto.Ammunition)], before.Ammunition, after.Ammunition);
+        Add(Ui.Text[nameof(UnitDto.Cost)], before.Cost, after.Cost);
+        Add(Ui.Text[nameof(UnitDto.LevelPression)], before.LevelPression, after.LevelPression);
+        Add(Ui.Text[nameof(UnitDto.InitForce)], before.InitForce, after.InitForce);
         return rows;
     }
 

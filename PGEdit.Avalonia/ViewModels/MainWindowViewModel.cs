@@ -4,6 +4,7 @@ using System.Collections.ObjectModel;
 using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
+using System.Text;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
@@ -28,25 +29,69 @@ public partial class MainWindowViewModel : ObservableObject
     [ObservableProperty] private string _searchQuery = string.Empty;
     [ObservableProperty] private UnitListItemViewModel? _selectedUnit;
     [ObservableProperty] private UnitEditorViewModel _editor = new();
-    [ObservableProperty] private string _statusMessage = "尚未開啟檔案。File ▸ Open 載入 PANZEQUP.EQP";
-    [ObservableProperty] private string? _backupNotice;
+    [ObservableProperty] private int _languageIndex = Array.IndexOf(Ui.Tags, Ui.Text.Language);
+    [ObservableProperty] private int _encodingIndex;
+    public string[] Languages { get; } = { "繁體中文", "English", "Italiano" };
+    public string[] Encodings { get; } = { "Big5 (CP950)", "DOS CP437", "DOS CP850", "Windows-1252" };
+    private static readonly int[] CodePages = { 950, 437, 850, 1252 };
+    private string _statusKey = "Ready";
+    private object[] _statusArgs = Array.Empty<object>();
+    private string? _backupName;
+    public string StatusMessage => Ui.Format(_statusKey, _statusArgs);
+    public string? BackupNotice => _backupName == null ? null : Ui.Format("Backup", _backupName);
+    public string UnitCount => Ui.Format("Count", Units.Count);
+    public string UnitNumber => Ui.Format("Unit", Editor.Index);
+    public string FileLabel => FilePath ?? Ui.Text["NoFile"];
+    public string ActiveEncoding => HasFile ? Ui.Format("CurrentEncoding", "CP" + _file.CodePage) : "";
+
+    private void Status(string key, params object[] args)
+    {
+        _statusKey = key;
+        _statusArgs = args;
+        OnPropertyChanged(nameof(StatusMessage));
+    }
+
+    private void RefreshLabels()
+    {
+        OnPropertyChanged(nameof(BackupNotice));
+        OnPropertyChanged(nameof(StatusMessage));
+        OnPropertyChanged(nameof(UnitCount));
+        OnPropertyChanged(nameof(UnitNumber));
+        OnPropertyChanged(nameof(FileLabel));
+        OnPropertyChanged(nameof(ActiveEncoding));
+    }
+
+    partial void OnLanguageIndexChanged(int value)
+    {
+        Ui.Apply(value, true);
+        foreach (var item in Units) item.RefreshLanguage();
+        Editor.RefreshLanguage();
+        RefreshLabels();
+    }
 
     public IEnumerable<UnitListItemViewModel> FilteredUnits =>
         string.IsNullOrWhiteSpace(SearchQuery)
             ? Units
             : Units.Where(u =>
                 u.Name.Contains(SearchQuery, StringComparison.OrdinalIgnoreCase)
-                || u.TypeName.Contains(SearchQuery, StringComparison.OrdinalIgnoreCase));
+                || Ui.Matches(u.Type, SearchQuery));
 
     public bool HasFile => !string.IsNullOrEmpty(FilePath);
-    public bool CanSave => Editor.IsDirty && HasFile;
+    public bool CanSave => Editor.IsDirty && HasFile && SelectedUnit is not null;
     public bool CanUndo => _history.CanUndo;
     public bool CanRedo => _history.CanRedo;
 
     public MainWindowViewModel()
     {
+        PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(CanSave)) SaveCommand.NotifyCanExecuteChanged();
+            if (e.PropertyName == nameof(CanUndo)) UndoCommand.NotifyCanExecuteChanged();
+            if (e.PropertyName == nameof(CanRedo)) RedoCommand.NotifyCanExecuteChanged();
+        };
         Editor.PropertyChanged += (_, e) =>
         {
+            if (e.PropertyName == nameof(UnitEditorViewModel.Name) && Editor.IsDirty) UpdateStatus();
             if (e.PropertyName == nameof(UnitEditorViewModel.IsDirty))
             {
                 OnPropertyChanged(nameof(CanSave));
@@ -58,16 +103,21 @@ public partial class MainWindowViewModel : ObservableObject
     [RelayCommand]
     private async Task OpenAsync()
     {
+        if (Editor.IsDirty && HasFile && Editor.ToDto() != _file.ReadOne(Editor.Index))
+        {
+            Status("UnsavedOpen");
+            return;
+        }
         var window = TopLevel();
         if (window is null) return;
 
         var files = await window.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
         {
-            Title = "選擇 PANZEQUP.EQP",
+            Title = Ui.Text["Pick"],
             AllowMultiple = false,
             FileTypeFilter = new[]
             {
-                new FilePickerFileType("Panzer General Equipment (*.EQP)")
+                new FilePickerFileType(Ui.Text["Filter"])
                 {
                     Patterns = new[] { "*.EQP", "*.eqp" },
                 },
@@ -82,7 +132,18 @@ public partial class MainWindowViewModel : ObservableObject
 
     public void LoadFile(string path)
     {
-        var list = _file.Open(path);
+        if ((uint)EncodingIndex >= CodePages.Length) return;
+        IReadOnlyList<UnitDto> list;
+        try { list = _file.Open(path, CodePages[EncodingIndex]); }
+        catch (InvalidDataException) { Status("BadFormat"); return; }
+        catch (DecoderFallbackException) { Status("BadEncoding", Encodings[EncodingIndex]); return; }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            Status("FileError");
+            return;
+        }
+        _backupName = null;
+        SearchQuery = string.Empty;
         FilePath = path;
         Units.Clear();
         foreach (var u in list)
@@ -103,16 +164,19 @@ public partial class MainWindowViewModel : ObservableObject
         OnPropertyChanged(nameof(CanRedo));
 
         SelectedUnit = Units.FirstOrDefault();
-        StatusMessage = $"已載入 {Units.Count} 個單位 · {Path.GetFileName(path)}";
+        RefreshLabels();
+        Status("Loaded", Units.Count, Path.GetFileName(path));
     }
 
     partial void OnSearchQueryChanged(string value) => OnPropertyChanged(nameof(FilteredUnits));
 
     partial void OnSelectedUnitChanged(UnitListItemViewModel? value)
     {
+        OnPropertyChanged(nameof(CanSave));
         if (value is null) return;
         var dto = _file.ReadOne(value.Index);
         Editor.Load(dto);
+        OnPropertyChanged(nameof(UnitNumber));
         OnPropertyChanged(nameof(CanSave));
         UpdateStatus();
     }
@@ -124,11 +188,14 @@ public partial class MainWindowViewModel : ObservableObject
 
         var before = _file.ReadOne(Editor.Index);
         var after = Editor.ToDto();
+        try { _file.ValidateName(after); }
+        catch (EncoderFallbackException) { Status("BadName", "CP" + _file.CodePage); return; }
 
         IReadOnlyList<DiffRow> diff = DiffDialog.BuildDiff(before, after);
         if (diff.Count == 0)
         {
-            StatusMessage = "沒有變更可儲存。";
+            Editor.Load(before);
+            Status("NoChanges");
             return;
         }
 
@@ -139,54 +206,59 @@ public partial class MainWindowViewModel : ObservableObject
         else dlg.Show();
         if (!dlg.Confirmed)
         {
-            StatusMessage = "已取消儲存。";
+            Status("Cancelled");
             return;
         }
 
-        var bakPath = _backup.CreateIfFirstTime(FilePath);
-        if (bakPath is not null)
-            BackupNotice = $"已建立備份 → {Path.GetFileName(bakPath)}";
+        try
+        {
+            var bakPath = _backup.CreateIfFirstTime(FilePath);
+            if (bakPath is not null)
+            {
+                _backupName = Path.GetFileName(bakPath);
+                OnPropertyChanged(nameof(BackupNotice));
+            }
+            _file.WriteBack(after);
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            Status("FileError");
+            return;
+        }
+        _history.Push(new UndoRedoService.Entry(Editor.Index, before, _file.ReadOne(after.Index)));
+        RefreshAfterWrite(after.Index);
+        Status("Saved", after.Index, after.Name);
+    }
 
-        _file.WriteBack(after);
-        _history.Push(new UndoRedoService.Entry(Editor.Index, before, after));
-
-        // refresh list row in case name changed
-        SelectedUnit.Name = after.Name;
-
-        // re-read to absorb cost rounding (12 倍數)
-        var refreshed = _file.ReadOne(Editor.Index);
-        Editor.Load(refreshed);
-
+    private void RefreshAfterWrite(int index)
+    {
+        var current = _file.ReadOne(index);
+        Units[index].Name = current.Name;
+        if (SelectedUnit?.Index == index) Editor.Load(current);
         OnPropertyChanged(nameof(CanUndo));
         OnPropertyChanged(nameof(CanRedo));
         OnPropertyChanged(nameof(CanSave));
-        StatusMessage = $"已儲存 #{after.Index:D3} {after.Name}";
     }
 
     [RelayCommand(CanExecute = nameof(CanUndo))]
-    private void Undo()
-    {
-        var e = _history.Undo();
-        if (e is null) return;
-        _file.WriteBack(e.Before);
-        if (SelectedUnit?.Index == e.Index)
-            Editor.Load(_file.ReadOne(e.Index));
-        OnPropertyChanged(nameof(CanUndo));
-        OnPropertyChanged(nameof(CanRedo));
-        StatusMessage = $"已復原 #{e.Index:D3}";
-    }
+    private void Undo() => Replay(true);
 
     [RelayCommand(CanExecute = nameof(CanRedo))]
-    private void Redo()
+    private void Redo() => Replay(false);
+
+    private void Replay(bool undo)
     {
-        var e = _history.Redo();
-        if (e is null) return;
-        _file.WriteBack(e.After);
-        if (SelectedUnit?.Index == e.Index)
-            Editor.Load(_file.ReadOne(e.Index));
-        OnPropertyChanged(nameof(CanUndo));
-        OnPropertyChanged(nameof(CanRedo));
-        StatusMessage = $"已重做 #{e.Index:D3}";
+        var entry = undo ? _history.Undo() : _history.Redo();
+        if (entry is null) return;
+        try { _file.WriteBack(undo ? entry.Before : entry.After); }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            if (undo) _history.Redo(); else _history.Undo();
+            Status("FileError");
+            return;
+        }
+        RefreshAfterWrite(entry.Index);
+        Status(undo ? "Undone" : "Redone", entry.Index);
     }
 
     [RelayCommand]
@@ -208,8 +280,7 @@ public partial class MainWindowViewModel : ObservableObject
     private void UpdateStatus()
     {
         if (!HasFile) return;
-        var dirty = Editor.IsDirty ? " · 未儲存變更" : "";
-        StatusMessage = $"#{Editor.Index:D3} {Editor.Name}{dirty}";
+        Status(Editor.IsDirty ? "Modified" : "Selected", Editor.Index, Editor.Name);
     }
 
     private static TopLevel? TopLevel()

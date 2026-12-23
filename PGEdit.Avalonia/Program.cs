@@ -9,7 +9,7 @@ internal static class Program
     [STAThread]
     public static void Main(string[] args)
     {
-        // PGEQReader 使用 CP950 (Big5) 解析單位名稱;.NET 8 預設不含此 codepage。
+        // 註冊 EQP 名稱使用的 CP950 / 437 / 850 / 1252，與介面語言無關。
         Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
 
         BuildAvaloniaApp().StartWithClassicDesktopLifetime(args);
