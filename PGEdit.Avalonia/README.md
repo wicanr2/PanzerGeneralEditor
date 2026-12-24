@@ -27,6 +27,7 @@ LocalApplicationData 下的 `PGEdit.Avalonia/language.txt`。無寫入權限時�
 - 僅接受 2-byte 小端計數、每筆 50 bytes、首筆名稱為 `RESERVED` 加 NUL，總筆數含保留筆為 2–500 的檔案。這是本工具的保守檢查，無法識別發行版本。部分合法變體或模組可能無法開啟。遊戲引擎可能另有限制。
 - 第一次寫入建立 .bak。偵測到外部修改時拒絕寫回。僅編輯 EQP，不更改遊戲執行檔、字型或其他文字資源。
 - 從儲存庫根目錄執行 `dotnet run --project tests/Issue1 -c Release`。測試在暫存目錄操作樣本副本與合成資料，並以 Avalonia Headless 測試語言切換和儲存。需要 .NET 8 及 Skia 原生相依套件。
+- 執行 `dotnet run --project tests/Dos -c Release` 測試兩份合成裝備檔。DOS 1.2 軟碟版及光碟版實檔已通過編輯器讀寫與還原測試，詳見 [實檔重測方式及限制](../tests/Dos/README.md)。
 
 ## UX 改進對照
 

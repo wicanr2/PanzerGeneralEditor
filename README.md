@@ -47,9 +47,11 @@ The editor checks the equipment layout when opening a file. **Game edition and t
 
 | Target | What has been checked |
 | --- | --- |
-| Panzer General for DOS | Generated files match the 425-record layout documented for the 1.2 floppy edition. Other releases and translations need individual checks. |
+| Panzer General for DOS | Two DOS 1.2 files (floppy and CD-ROM) passed read, edit, reopen and byte-for-byte restore tests for all 424 editable units per file. [Test details](tests/Dos/README.md). |
 | Panzer General for Windows 95 | Three repository samples passed read/write tests. Their original release versions have not been established. |
 | Allied General for Windows | The documented 1.1 file size matches the samples. File size alone cannot identify the game. |
+
+Both DOS files contain 21,252 bytes (425 records including `RESERVED`). They differ at eight bytes, including the soft attack value of **GB Archer**. Keep a copy of your own edition’s file. The repository sample has 13 more records. All names in the DOS samples were ASCII, so they cannot establish which code page a translated edition uses.
 
 The regression tests cover the editor. Loading edited files in each original game is still unverified.
 
@@ -63,7 +65,10 @@ Run the regression suite from the repository root. It uses temporary copies of t
 
 ```sh
 dotnet run --project tests/Issue1 -c Release
+dotnet run --project tests/Dos -c Release
 ```
+
+The DOS suite generates two synthetic files by default. To repeat the original file checks, [supply both reference files locally](tests/Dos/README.md).
 
 To build a self-contained desktop executable, choose a runtime identifier such as `win-x64`, `linux-x64`, `osx-arm64` or `osx-x64`.
 

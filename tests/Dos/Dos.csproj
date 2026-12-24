@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../PGEdit.Avalonia/PGEdit.Avalonia.csproj" />
+    <PackageReference Include="Avalonia.Headless" Version="11.2.1" />
+  </ItemGroup>
+</Project>
