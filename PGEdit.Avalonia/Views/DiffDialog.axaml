@@ -2,14 +2,13 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:models="using:PGEdit.Avalonia.Models"
         x:Class="PGEdit.Avalonia.Views.DiffDialog"
-        Title="{DynamicResource Ui.DiffTitle}"
         Width="720" MinWidth="490" Height="420"
         WindowStartupLocation="CenterOwner"
         CanResize="True">
     <Grid RowDefinitions="Auto,*,Auto" Margin="20">
         <StackPanel Grid.Row="0" Margin="0,0,0,12">
-            <TextBlock Classes="h2" Text="{DynamicResource Ui.DiffHeading}" />
-            <TextBlock Classes="hint" Text="{DynamicResource Ui.DiffHint}" />
+            <TextBlock x:Name="Heading" Classes="h2" />
+            <TextBlock x:Name="Hint" TextWrapping="Wrap" Classes="hint" />
         </StackPanel>
 
         <Border Grid.Row="1" Classes="card">
@@ -40,7 +39,7 @@
         <StackPanel Grid.Row="2" Orientation="Horizontal"
                     HorizontalAlignment="Right" Spacing="8" Margin="0,12,0,0">
             <Button Classes="ghost" Content="{DynamicResource Ui.Cancel}" Click="OnCancel" />
-            <Button Classes="primary" Content="{DynamicResource Ui.Confirm}" Click="OnConfirm" />
+            <Button x:Name="Apply" Classes="primary" Click="OnConfirm" />
         </StackPanel>
     </Grid>
 </Window>

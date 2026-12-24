@@ -32,7 +32,9 @@ Apri una copia del file e premi **Ctrl+G**. Fai doppio clic su una cella per mod
 1. Apri una copia del file EQP, premi **Ctrl+G** e scegli **Esporta Excel**. La cartella di lavoro include anche le modifiche in sospeso.
 2. Modifica i nomi e i valori nel foglio **Equipment**. Mantieni tutte le unità, le intestazioni e gli ID. Se ordini i dati, sposta le righe intere, ID compresi. Incolla i risultati delle formule come valori, salva in formato `.xlsx` e chiudi il file.
 3. Torna allo stesso file EQP invariato con la stessa codifica. Salva o scarta le modifiche in sospeso prima di scegliere **Importa Excel**. Se hai salvato modifiche al file EQP, esportalo di nuovo.
-4. L’importazione aggiorna solo la tabella. Premi **Ctrl+S** per controllare e confermare. Nella finestra principale **Ctrl+Z** annulla l’intero gruppo.
+4. Controlla il numero di unità e celle modificate e confronta i valori. Scegli **Applica alla tabella** oppure annulla senza modificare i dati. L’importazione aggiorna solo la tabella. Premi **Ctrl+S** per controllare e confermare. Nella finestra principale **Ctrl+Z** annulla l’intero gruppo.
+
+Ordina insieme le colonne **A–S** e conserva il codice in S. Nei file v1.3.0 mantieni l’ordine originale degli ID. I nomi cancellati e gli ID scambiati da soli bloccano l’importazione. Controlla gli indirizzi delle celle segnalate e gli avvisi di ordinamento.
 
 PGEdit verifica l’impronta del file, la codifica e gli ID. Conserva il foglio nascosto **PGEdit**. Sono supportate solo le cartelle esportate dall’editor, senza macro. Non occorre installare Excel per usare PGEdit.
 

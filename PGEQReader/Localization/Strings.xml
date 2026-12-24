@@ -144,4 +144,13 @@
   <s key="WorkbookExported" zh-TW="已匯出 {0} 個單位至 {1}" en="Exported {0} units to {1}" it="Esportate {0} unità in {1}" zh-CN="已导出 {0} 个单位到 {1}" ja="{0} ユニットを {1} に出力しました" />
   <s key="WorkbookImported" zh-TW="匯入後有 {0} 個單位變更。按 Ctrl+S 核對後儲存。" en="{0} units changed. Press Ctrl+S to review and save." it="Unità modificate: {0}. Premi Ctrl+S per verificare e salvare." zh-CN="导入后有 {0} 个单位更改。按 Ctrl+S 核对后保存。" ja="{0} ユニットを変更しました。Ctrl+S で確認して保存します。" />
   <s key="WorkbookCost" zh-TW="#{0:000} 價格須為 12 的倍數。" en="#{0:000} Price must be a multiple of 12." it="#{0:000} Il prezzo deve essere un multiplo di 12." zh-CN="#{0:000} 价格须为 12 的倍数。" ja="#{0:000} 価格は 12 の倍数にしてください。" />
+  <s key="RowMismatch" zh-TW="ID 與核對欄不符。請包含 S 欄整列排序。舊範本請保持原始順序。" en="ID mismatch. Sort whole rows through column S. Keep older templates in original order." it="ID non corrispondente. Ordina righe intere fino a S. Mantieni l’ordine originale nei vecchi modelli." zh-CN="ID 与校验列不符。请包含 S 列整行排序。旧模板请保留原始顺序。" ja="ID が一致しません。S 列まで行全体を並べ替えてください。旧形式は元の順序で使用してください。" />
+  <s key="BlankName" zh-TW="名稱不可清空。請填回名稱再匯入。" en="Restore the missing unit name before importing." it="Ripristina il nome mancante prima di importare." zh-CN="名称不能为空。请补上名称后再导入。" ja="空欄になった名前を元に戻してください。" />
+  <s key="PreviewBook" zh-TW="匯入預覽" en="Import preview" it="Anteprima importazione" zh-CN="导入预览" ja="読み込みプレビュー" />
+  <s key="PreviewCount" zh-TW="{0} 個單位，共 {1} 處修改" en="{0} units · {1} changed cells" it="Unità modificate: {0} · Celle modificate: {1}" zh-CN="{0} 个单位，共 {1} 处修改" ja="{0} ユニット・変更 {1} 件" />
+  <s key="PreviewHint" zh-TW="請核對 Excel 位置與單位。套用只會更新表格，按 Ctrl+S 才能儲存。" en="Check the Excel cells and unit IDs. Apply updates the table only. Use Ctrl+S to save." it="Verifica celle e ID. Applica aggiorna solo la tabella. Salva con Ctrl+S." zh-CN="请核对 Excel 位置与单位。应用仅更新表格，按 Ctrl+S 保存。" ja="セルと ID を確認してください。適用後、Ctrl+S で保存します。" />
+  <s key="ApplyBook" zh-TW="套用至表格" en="Apply to table" it="Applica alla tabella" zh-CN="应用到表格" ja="表に適用" />
+  <s key="SortWarning" zh-TW="欄位的值似乎只換了順序，請檢查是否單獨排序" en="Values appear reordered. Check for a single-column sort" it="Valori riordinati. Controlla se hai ordinato una sola colonna" zh-CN="列中的值似乎只调换了顺序，请检查是否单独排序" ja="値の順序のみ変わっています。列単独の並べ替えを確認してください" />
+  <s key="BadID" zh-TW="ID 重複或超出範圍。" en="Duplicate or out-of-range ID." it="ID duplicato o fuori intervallo." zh-CN="ID 重复或超出范围。" ja="ID が重複しているか範囲外です。" />
+  <s key="CheckKey" zh-TW="核對碼（勿改）" en="Row key (keep)" it="Codice riga (fisso)" zh-CN="校验码（勿改）" ja="照合キー（変更不可）" />
 </strings>

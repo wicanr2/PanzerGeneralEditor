@@ -97,7 +97,7 @@ static class UiProbe
                 using var output = new MemoryStream();
                 excel.SaveAs(output);
                 output.Position = 0;
-                sheet.ImportWorkbook(output);
+                var preview = sheet.ImportWorkbook(output);
                 Pump();
                 Require(File.ReadAllBytes(path).SequenceEqual(src), "XLSX import wrote before review");
                 void Click(Window w, string caption)
@@ -106,6 +106,8 @@ static class UiProbe
                         .RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
                     Pump();
                 }
+                Click(sheet.OwnedWindows.OfType<DiffDialog>().Single(), new PGEQReader.EquipmentText(tag)["ApplyBook"]);
+                Require(preview.IsCompletedSuccessfully && File.ReadAllBytes(path).SequenceEqual(src), "preview staging");
                 Click(sheet, new PGEQReader.EquipmentText(tag)["Save"]);
                 Click(sheet.OwnedWindows.OfType<DiffDialog>().Single(), button);
                 Require(openSheet.IsCompletedSuccessfully && File.ReadAllBytes(path).SequenceEqual(expected), "XLSX save 424 units");

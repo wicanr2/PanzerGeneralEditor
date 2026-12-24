@@ -257,7 +257,7 @@ try
         foreach (var key in new[] { "ExportExcel", "ImportExcel" })
             Check(sheet.GetVisualDescendants().OfType<Button>().Any(b => Equals(b.Content, labels[key])), key);
         byte[] originalBook = sheet.ExportWorkbook();
-        sheet.ImportWorkbook(new MemoryStream(originalBook));
+        Check(sheet.ImportWorkbook(new MemoryStream(originalBook)).IsCompletedSuccessfully, "no preview if unchanged");
         Check(gridRows.All(r => !r.Dirty), "unchanged workbook");
         if (args.Length == 1) File.WriteAllBytes(Path.Combine(args[0], tags[language] + ".xlsx"), originalBook);
         byte[] Edited(Action<XLWorkbook> change)
@@ -301,14 +301,78 @@ try
         var sorted = Edited(b =>
         {
             var page = b.Worksheet("Equipment");
-            for (int col = 1; col <= 18; col++)
+            for (int col = 1; col <= 19; col++)
             {
                 var a = page.Cell(2, col);
                 var z = page.Cell(3, col);
                 (a.Value, z.Value) = (z.Value, a.Value);
             }
         });
-        sheet.ImportWorkbook(new MemoryStream(sorted));
+        void RejectAt(byte[] workbook, string address)
+        {
+            try { _ = sheet.ImportWorkbook(new MemoryStream(workbook)); }
+            catch (InvalidDataException error)
+            {
+                Check(error.Message.Contains(address), $"expected {address}, got {error.Message}");
+                Check(gridRows.All(r => !r.Dirty), "rejected workbook changed grid");
+                return;
+            }
+            throw new Exception("Expected rejection at " + address);
+        }
+        if (language == 0)
+        {
+            RejectAt(Edited(b =>
+            {
+                b.Worksheet("Equipment").Cell("A2").Value = 1;
+                b.Worksheet("Equipment").Cell("A3").Value = 0;
+            }), "A2");
+            RejectAt(Edited(b => b.Worksheet("Equipment").Cell("B2").Clear()), "B2");
+            RejectAt(Edited(b => b.Worksheet("Equipment").Cell("B438").Value = "   "), "B438");
+            RejectAt(Edited(b => b.Worksheet("Equipment").Cell("P438").Value = 13), "P438");
+            using var badSorted = new XLWorkbook(new MemoryStream(sorted));
+            badSorted.Worksheet("Equipment").Cell("C3").Value = 999;
+            using var badStream = new MemoryStream();
+            badSorted.SaveAs(badStream);
+            RejectAt(badStream.ToArray(), "C3");
+            var legacy = Edited(b =>
+            {
+                b.Worksheet("PGEdit").Cell("A1").Value = "PGEdit/1";
+                b.Worksheet("Equipment").Column(19).Delete();
+            });
+            using var legacySorted = new XLWorkbook(new MemoryStream(legacy));
+            legacySorted.Worksheet("Equipment").Cell("A2").Value = 1;
+            legacySorted.Worksheet("Equipment").Cell("A3").Value = 0;
+            using var legacyStream = new MemoryStream();
+            legacySorted.SaveAs(legacyStream);
+            RejectAt(legacyStream.ToArray(), "A2");
+            var old = sheet.ImportWorkbook(new MemoryStream(legacy));
+            Pump();
+            ClickButton(sheet.OwnedWindows.OfType<DiffDialog>().Single(), labels["Cancel"]);
+            Check(old.IsCompletedSuccessfully && gridRows.All(r => !r.Dirty), "legacy in-order preview");
+            var permuted = Edited(b =>
+            {
+                var page = b.Worksheet("Equipment");
+                (page.Cell("E2").Value, page.Cell("E8").Value) = (page.Cell("E8").Value, page.Cell("E2").Value);
+            });
+            var warning = sheet.ImportWorkbook(new MemoryStream(permuted));
+            Pump();
+            var alert = sheet.OwnedWindows.OfType<DiffDialog>().Single();
+            Check(alert.FindControl<TextBlock>("Hint")!.Text!.Contains(labels["SortWarning"]), "permutation warning: " + alert.FindControl<TextBlock>("Hint")!.Text);
+            ClickButton(alert, labels["Cancel"]);
+            Check(warning.IsCompletedSuccessfully, "cancel permutation");
+        }
+        var preview = sheet.ImportWorkbook(new MemoryStream(sorted));
+        Pump();
+        var dialog = sheet.OwnedWindows.OfType<DiffDialog>().Single();
+        Check(gridRows.All(r => !r.Dirty) && dialog.Title == labels["PreviewBook"], "preview before staging");
+        Check(dialog.FindControl<TextBlock>("Heading")!.Text == string.Format(labels["PreviewCount"], 2, 5), "preview counts");
+        ClickButton(dialog, labels["Cancel"]);
+        Check(preview.IsCompletedSuccessfully && gridRows.All(r => !r.Dirty), "cancel import");
+        var apply = sheet.ImportWorkbook(new MemoryStream(sorted));
+        Pump();
+        ClickButton(sheet.OwnedWindows.OfType<DiffDialog>().Single(), labels["ApplyBook"]);
+        Check(apply.IsCompletedSuccessfully, "apply preview");
+        Console.WriteLine($"PASS {tags[language]} row keys, preview count and cancel/apply");
         Check(gridRows[0].Cells[1].Value == "17" && gridRows[1].Cells[0].Value == "Falco", "sorted IDs");
         Reject<InvalidDataException>(() => sheet.ImportWorkbook(new MemoryStream(originalBook)));
         Check(File.ReadAllBytes(sheetPath).SequenceEqual(source), "import is staged");

@@ -54,7 +54,9 @@ Open a copy of the equipment file and press **Ctrl+G**. Double-click a cell to e
 1. Open a copy of your EQP file, press **Ctrl+G** and choose **Export Excel**. The workbook contains the current table, including pending edits.
 2. Edit the **Equipment** sheet in Excel. Keep the headers and ID column intact. You can sort entire rows, including IDs. Keep all units, use plain values and paste formula results as values. Save as `.xlsx` and close the workbook.
 3. Return to the same unchanged EQP with the same encoding. Save or discard any pending edits before choosing **Import Excel**. If you saved changes to the EQP, export a fresh workbook first.
-4. Press **Ctrl+S** to review and confirm. Import alone leaves the file untouched. **Ctrl+Z** in the main window undoes the batch.
+4. Review the unit and cell counts and the before/after values. Choose **Apply to table** to stage the edits or cancel to leave the table unchanged. Press **Ctrl+S** to review and confirm. Import alone leaves the file untouched. **Ctrl+Z** in the main window undoes the batch.
+
+Sort all columns **A–S** together. Keep the row key in S. Older v1.3.0 workbooks require the original ID order. Clearing an existing name or changing IDs alone blocks import. Cell errors include the worksheet address. Check any warning about possible single-column sorting.
 
 PGEdit checks the file fingerprint, encoding and unit IDs. Keep the hidden **PGEdit** sheet. Generic workbooks and macros are unsupported. The editor itself does not require Excel.
 

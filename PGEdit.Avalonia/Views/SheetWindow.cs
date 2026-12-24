@@ -147,22 +147,58 @@ public sealed class SheetWindow : Window
                     throw new InvalidDataException(error);
     }
 
-    public void ImportWorkbook(Stream input)
+    public Task ImportWorkbook(Stream input)
     {
         if (!_grid.CommitEdit() || _rows.Any(r => r.Dirty))
             throw new InvalidDataException(Ui.Text["WorkbookPending"]);
-        var rows = EquipmentWorkbook.Import(input, _file.SourceHash, _file.CodePage, _rows.Length);
-        ValidateRows(rows);
+        var positions = new int[_rows.Length];
+        var rows = EquipmentWorkbook.Import(input, _file.SourceHash, _file.CodePage, _rows.Length, positions);
+        var differences = new System.Collections.Generic.List<DiffRow>();
+        var changed = new System.Collections.Generic.List<int>();
         for (int i = 0; i < rows.Length; i++)
-            for (int j = 0; j < Fields.Length; j++)
-                _rows[i].Cells[j].Value = rows[i][j];
-        var changed = _rows.Where(r => r.Dirty).ToArray();
-        if (changed.Length > 0)
         {
-            _grid.SelectedItem = changed[0];
-            _grid.ScrollIntoView(changed[0], _grid.Columns[1]);
+            int previous = differences.Count;
+            for (int j = 0; j < Fields.Length; j++)
+            {
+                var before = _rows[i].Cells[j].Value;
+                var after = rows[i][j];
+                if (before == after) continue;
+                string address = $"{(char)('B' + j)}{positions[i]}";
+                string? error = j == 0 && string.IsNullOrWhiteSpace(after)
+                    ? Ui.Text["BlankName"] : Error(i, j, after);
+                if (error != null) throw new InvalidDataException($"Equipment!{address} · {error}");
+                differences.Add(new DiffRow($"{address} · #{i:000} {Ui.Text[Fields[j]]}", before, after));
+            }
+            if (previous != differences.Count) changed.Add(i);
         }
-        _status.Text = changed.Length == 0 ? Ui.Text["NoChanges"] : Ui.Format("WorkbookImported", changed.Length);
+        if (changed.Count == 0)
+        {
+            _status.Text = Ui.Text["NoChanges"];
+            return Task.CompletedTask;
+        }
+        // A permutation can be intentional. Flag it without blocking legitimate edits.
+        var reordered = Enumerable.Range(0, Fields.Length).Where(j =>
+        {
+            var before = changed.Select(i => _rows[i].Cells[j].Value).ToArray();
+            var after = changed.Select(i => rows[i][j]).ToArray();
+            return !before.SequenceEqual(after) && before.Order(StringComparer.Ordinal).SequenceEqual(after.Order(StringComparer.Ordinal));
+        }).Select(j => Ui.Text[Fields[j]]).ToArray();
+        string warning = reordered.Length == 0 ? "" : Ui.Text["SortWarning"] + " · " + string.Join(", ", reordered) + "\n";
+        var preview = new DiffDialog();
+        preview.Preview(differences, changed.Count, warning);
+        return ApplyPreview();
+
+        async Task ApplyPreview()
+        {
+            await preview.ShowDialog(this);
+            if (!preview.Confirmed) return;
+            foreach (int i in changed)
+                for (int j = 0; j < Fields.Length; j++)
+                    _rows[i].Cells[j].Value = rows[i][j];
+            _grid.SelectedItem = _rows[changed[0]];
+            _grid.ScrollIntoView(_grid.SelectedItem, _grid.Columns[1]);
+            _status.Text = Ui.Format("WorkbookImported", changed.Count);
+        }
     }
 
     private async Task ChooseWorkbook(bool export)
@@ -199,7 +235,7 @@ public sealed class SheetWindow : Window
                 });
                 if (files.Count == 0) return;
                 await using var input = await files[0].OpenReadAsync();
-                ImportWorkbook(input);
+                await ImportWorkbook(input);
             }
         }
         catch (InvalidDataException ex) { _status.Text = ex.Message; }

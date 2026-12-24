@@ -10,6 +10,10 @@ public partial class DiffDialog : Window
     public DiffDialog()
     {
         InitializeComponent();
+        Title = Ui.Text["DiffTitle"];
+        Heading.Text = Ui.Text["DiffHeading"];
+        Hint.Text = Ui.Text["DiffHint"];
+        Apply.Content = Ui.Text["Confirm"];
     }
 
     public static IReadOnlyList<DiffRow> BuildDiff(UnitDto before, UnitDto after)
@@ -46,6 +50,15 @@ public partial class DiffDialog : Window
     {
         var list = this.FindControl<ItemsControl>("DiffList");
         if (list is not null) list.ItemsSource = rows;
+    }
+
+    public void Preview(IReadOnlyList<DiffRow> rows, int units, string warning)
+    {
+        Load(rows);
+        Title = Ui.Text["PreviewBook"];
+        Heading.Text = Ui.Format("PreviewCount", units, rows.Count);
+        Hint.Text = warning + Ui.Text["PreviewHint"];
+        Apply.Content = Ui.Text["ApplyBook"];
     }
 
     private void OnConfirm(object? sender, RoutedEventArgs e)
