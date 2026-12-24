@@ -1,0 +1,174 @@
+name: PGEdit v1.2.0 Windows x64
+on:
+  push:
+    branches: [release/v1.2.0]
+    paths: ['.github/workflows/pg-edit-1.2.0.yml']
+permissions: {}
+concurrency: pgedit-v1.2.0
+env:
+  SOURCE: cf3ede05255dbeaaf56cb3892f2a180bab1a9475
+  PACKAGE: PGEdit.Avalonia-1.2.0-win-x64.zip
+  DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+jobs:
+  verify:
+    if: github.repository == 'wicanr2/PanzerGeneralEditor'
+    runs-on: windows-2022
+    timeout-minutes: 18
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: cf3ede05255dbeaaf56cb3892f2a180bab1a9475
+          persist-credentials: false
+      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9
+        with:
+          dotnet-version: '8.0.x'
+      - name: Check source and run EQP and headless UI regressions
+        shell: pwsh
+        run: |
+          if ((git rev-parse HEAD) -ne $env:SOURCE) { throw 'Unexpected source' }
+          '{"sdk":{"version":"8.0.100","rollForward":"latestFeature"}}' | Set-Content -Encoding utf8 global.json
+          dotnet --version
+          dotnet run --project tests/Issue1 -c Release
+          if ($LASTEXITCODE) { throw 'Regression tests failed' }
+          dotnet run --project tests/Dos -c Release
+          if ($LASTEXITCODE) { throw 'DOS regression tests failed' }
+      - name: Build the portable editor and create a ZIP
+        shell: pwsh
+        run: |
+          dotnet publish PGEdit.Avalonia/PGEdit.Avalonia.csproj -c Release -r win-x64 --self-contained true -p:Version=1.2.0 -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o build-output
+          if ($LASTEXITCODE) { throw 'Publish failed' }
+          New-Item -Type Directory stage,dist | Out-Null
+          Copy-Item build-output/PGEdit.Avalonia.exe stage/
+          @'
+          PGEdit.Avalonia v1.2.0 | Windows x64
+          https://github.com/wicanr2/PanzerGeneralEditor
+          Source cf3ede05255dbeaaf56cb3892f2a180bab1a9475
+
+          English
+          Extract the ZIP and run PGEdit.Avalonia.exe. Choose English in the top bar.
+          Select the unit name encoding before opening a copy of PANZEQUP.EQP (Ctrl+O).
+          Check the names. If accents look wrong, change the encoding and reopen.
+          Save each unit with Ctrl+S before selecting another. The first save creates a .bak.
+          Keep the original. Support for every game edition and language is unverified.
+
+          Italiano
+          Estrai lo ZIP, avvia PGEdit.Avalonia.exe e scegli Italiano nella barra in alto.
+          Seleziona la codifica dei nomi prima di aprire una copia di PANZEQUP.EQP (Ctrl+O).
+          Se gli accenti sono errati, cambia codifica e riapri il file.
+          Salva con Ctrl+S prima di cambiare unità. Il primo salvataggio crea un file .bak.
+          Conserva l'originale. Non abbiamo verificato tutte le edizioni e le lingue del gioco.
+
+          繁體中文
+          將 ZIP 解壓縮，執行 PGEdit.Avalonia.exe，在上方選擇繁體中文。
+          請先選擇名稱編碼，再按 Ctrl+O 載入 PANZEQUP.EQP 的副本。若出現亂碼請換編碼後重新開啟。
+          切換單位前按 Ctrl+S 儲存。首次儲存會建立 .bak 備份。請保留原檔，尚未驗證所有遊戲版本與語言。
+          Ctrl+G · Table editor / Modifica in tabella / 表格編輯 / 表格编辑 / 表形式で編集
+          Ctrl+V · Paste a rectangular range from Excel without headers.
+          Ctrl+S · Review changes before saving. Ctrl+Z in the main window undoes the batch.
+          Ctrl+G 進入表格編輯，選好起始格按 Ctrl+V 貼上，按 Ctrl+S 核對並儲存。
+          Premi Ctrl+G per la tabella. Incolla con Ctrl+V e verifica con Ctrl+S.
+
+          简体中文
+          解压后运行 PGEdit.Avalonia.exe，选择简体中文。按 Ctrl+O 打开装备文件副本。
+          按 Ctrl+G 打开表格，选中起始单元格后按 Ctrl+V 粘贴，按 Ctrl+S 核对并保存。
+
+          日本語
+          ZIP を展開し、PGEdit.Avalonia.exe を起動します。日本語を選び、Ctrl+O でコピーを開きます。
+          Ctrl+G で表を開き、開始セルを選び Ctrl+V で貼り付け、Ctrl+S で確認して保存します。
+          '@ | Set-Content -Encoding utf8BOM stage/README.txt
+          Copy-Item README.md,README.it.md,README.zh-TW.md,README.zh-CN.md,README.ja.md -Destination stage/
+          New-Item -Type Directory stage/images | Out-Null
+          Copy-Item images/avalonia-en.png,images/avalonia-it.png,images/avalonia-zh-TW.png,images/avalonia-zh-CN.png,images/avalonia-ja.png,images/table-*.png -Destination stage/images/
+          foreach ($doc in Get-ChildItem stage/*.md) {
+            $md = Get-Content -Raw $doc.FullName
+            $md = $md -replace '\]\((PGEdit/|PGEdit.Avalonia/|tests/Issue1/|tests/Dos/)\)', ("](https://github.com/wicanr2/PanzerGeneralEditor/tree/$env:SOURCE/" + '$1)')
+            $md = $md -replace '\]\(((?:PGEdit.Avalonia|PGEQConsole|PGEQReader|tests|doc|tools)/[^)]+)\)', ("](https://github.com/wicanr2/PanzerGeneralEditor/blob/$env:SOURCE/" + '$1)')
+            Set-Content -Encoding utf8 -Path $doc.FullName -Value $md
+          }
+          Compress-Archive -Path stage/* -DestinationPath "dist/$env:PACKAGE" -CompressionLevel Optimal
+          Expand-Archive -Path "dist/$env:PACKAGE" -DestinationPath check
+          if ((Get-FileHash check/PGEdit.Avalonia.exe).Hash -ne (Get-FileHash stage/PGEdit.Avalonia.exe).Hash) { throw 'ZIP mismatch' }
+          if ((Get-ChildItem check/README*.md).Count -ne 5 -or (Get-ChildItem check/images/*.png).Count -ne 10) { throw 'Missing guides or screenshots' }
+          $digest = (Get-FileHash "dist/$env:PACKAGE" -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$digest  $env:PACKAGE" | Set-Content -Encoding ascii dist/SHA256SUMS.txt
+          Get-Content dist/SHA256SUMS.txt
+      - name: Launch the extracted Windows executable and check its window
+        shell: pwsh
+        run: |
+          $env:PGEDIT_SETTINGS_DIR = Join-Path $env:RUNNER_TEMP 'pg-smoke'
+          $config = Join-Path $env:PGEDIT_SETTINGS_DIR 'PGEdit.Avalonia'
+          New-Item -ItemType Directory -Path $config -Force | Out-Null
+          foreach ($lang in 'it','en','zh-TW','zh-CN','ja') {
+            Set-Content -Encoding utf8 -Path "$config/language.txt" -Value $lang
+            $p = Start-Process (Resolve-Path check/PGEdit.Avalonia.exe).Path -PassThru
+            try {
+              for ($i = 0; $i -lt 60; $i++) {
+                Start-Sleep -Milliseconds 500
+                $p.Refresh()
+                if ($p.HasExited) { throw "Early exit $($p.ExitCode)" }
+                if ($p.MainWindowHandle -ne [IntPtr]::Zero -and $p.MainWindowTitle -match 'PGEdit Avalonia') { break }
+              }
+              $expected = @{ 'it'='Editor di Panzer General'; 'en'='Panzer General Editor'; 'zh-TW'='裝甲元帥修改器'; 'zh-CN'='装甲元帅编辑器'; 'ja'='パンツァージェネラル エディター' }
+              if (-not $p.MainWindowTitle.StartsWith($expected[$lang])) { throw "Unexpected window for $lang [$($p.MainWindowTitle)]" }
+              Write-Host "PASS $lang $($p.MainWindowTitle)"
+            } finally {
+              if (!$p.HasExited) {
+                [void]$p.CloseMainWindow()
+                if (!$p.WaitForExit(5000)) { $p.Kill() }
+              }
+            }
+          }
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: verified-win-x64
+          path: dist/*
+          if-no-files-found: error
+          retention-days: 2
+          compression-level: 0
+  publish:
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: verified-win-x64
+      - name: Verify checksums and publish the tested build
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          sha256sum --check SHA256SUMS.txt
+          test "$(gh api "repos/$GITHUB_REPOSITORY/commits/master" --jq .sha)" = "$SOURCE"
+          test -z "$(gh api "repos/$GITHUB_REPOSITORY/git/matching-refs/tags/v1.2.0" --jq '.[] | select(.ref=="refs/tags/v1.2.0") | .ref')"
+          cat > notes.md <<'NOTES'
+          **Windows x64 portable edition** · [Download the ZIP](https://github.com/wicanr2/PanzerGeneralEditor/releases/download/v1.2.0/PGEdit.Avalonia-1.2.0-win-x64.zip)
+
+          Extract the ZIP and run **PGEdit.Avalonia.exe**. The .NET runtime is included.
+
+          **New table editor** — Open a copy of PANZEQUP.EQP and press **Ctrl+G**. Double-click to edit individual cells or select a starting cell and paste a rectangular range from Excel with **Ctrl+V**. Omit headers. Press **Ctrl+S** to review and confirm all edits together. **Ctrl+Z** in the main window undoes the batch.
+
+          The portable ZIP includes guides and screenshots for all five interface languages. Simplified Chinese and Japanese are new. Unit names still use CP950, CP437, CP850 or Windows-1252. GBK and CP932 are unsupported.
+
+          **繁體中文** — 按 Ctrl+G 開啟表格編輯，可貼上 Excel 多列資料、核對修改並整批儲存或復原。
+
+          **简体中文** — 按 Ctrl+G 打开表格编辑，支持从 Excel 粘贴多行数据、批量保存和撤销。
+
+          **日本語** — Ctrl+G で表形式の編集画面を開き、Excel から貼り付けて一括保存できます。
+
+          **Italiano** — Premi Ctrl+G per modificare più unità in tabella. Incolla da Excel con Ctrl+V e controlla le modifiche con Ctrl+S.
+
+          Tested editor reads and writes on two DOS 1.2 samples. Loading the modified files in the original games remains unverified.
+
+          [Screenshots and instructions](https://github.com/wicanr2/PanzerGeneralEditor/blob/cf3ede05255dbeaaf56cb3892f2a180bab1a9475/README.md) · [Report a problem](https://github.com/wicanr2/PanzerGeneralEditor/issues)
+          NOTES
+          gh release create v1.2.0 "$PACKAGE" SHA256SUMS.txt --repo "$GITHUB_REPOSITORY" --target "$SOURCE" --title 'PGEdit.Avalonia v1.2.0 — Table editor and five interface languages' --notes-file notes.md
+          mkdir verify
+          gh release download v1.2.0 -R "$GITHUB_REPOSITORY" --dir verify --pattern "$PACKAGE"
+          cmp "$PACKAGE" "verify/$PACKAGE"
+          echo 'Published ZIP matches the package tested on Windows.'
