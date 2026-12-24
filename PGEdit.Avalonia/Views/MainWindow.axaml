@@ -13,6 +13,7 @@
         MinWidth="1100" MinHeight="700">
 
     <Window.KeyBindings>
+        <KeyBinding Gesture="Ctrl+G" Command="{Binding SheetCommand}" />
         <KeyBinding Gesture="Ctrl+O" Command="{Binding OpenCommand}" />
         <KeyBinding Gesture="Ctrl+S" Command="{Binding SaveCommand}" />
         <KeyBinding Gesture="Ctrl+Z" Command="{Binding UndoCommand}" />
@@ -77,6 +78,10 @@
                                   SelectedIndex="{Binding EncodingIndex, Mode=TwoWay}" />
                         <TextBlock Classes="hint" Text="{Binding ActiveEncoding}" IsVisible="{Binding HasFile}" />
                     </StackPanel>
+                    <Button DockPanel.Dock="Top" Classes="ghost" HorizontalAlignment="Stretch"
+                            HorizontalContentAlignment="Center" Margin="0,0,0,6"
+                            Content="{DynamicResource Ui.Sheet}" ToolTip.Tip="Ctrl+G"
+                            IsEnabled="{Binding HasFile}" Command="{Binding SheetCommand}" />
                     <TextBox DockPanel.Dock="Top"
                              Watermark="{DynamicResource Ui.Search}"
                              Text="{Binding SearchQuery, Mode=TwoWay}"

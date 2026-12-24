@@ -230,6 +230,33 @@ public partial class MainWindowViewModel : ObservableObject
         Status("Saved", after.Index, after.Name);
     }
 
+    [RelayCommand]
+    private async Task SheetAsync()
+    {
+        if (FilePath is null || TopLevel() is not Window owner) return;
+        if (Editor.IsDirty && Editor.ToDto() != _file.ReadOne(Editor.Index))
+        {
+            Status("SheetPending");
+            return;
+        }
+        var dialog = new SheetWindow(_file, SelectedUnit?.Index ?? 0, changes =>
+        {
+            var before = changes.Select(u => _file.ReadOne(u.Index)).ToArray();
+            var backup = _backup.CreateIfFirstTime(FilePath);
+            if (backup != null)
+            {
+                _backupName = Path.GetFileName(backup);
+                OnPropertyChanged(nameof(BackupNotice));
+            }
+            _file.WriteBatch(changes);
+            _history.Push(new UndoRedoService.Entry(before, changes));
+            foreach (var u in changes) RefreshAfterWrite(u.Index);
+            OnPropertyChanged(nameof(FilteredUnits));
+            Status("SheetSaved", changes.Length);
+        });
+        await dialog.ShowDialog(owner);
+    }
+
     private void RefreshAfterWrite(int index)
     {
         var current = _file.ReadOne(index);
@@ -250,14 +277,20 @@ public partial class MainWindowViewModel : ObservableObject
     {
         var entry = undo ? _history.Undo() : _history.Redo();
         if (entry is null) return;
-        try { _file.WriteBack(undo ? entry.Before : entry.After); }
+        try { _file.WriteBatch(undo ? entry.Before : entry.After); }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
             if (undo) _history.Redo(); else _history.Undo();
             Status("FileError");
             return;
         }
-        RefreshAfterWrite(entry.Index);
+        foreach (var u in entry.Before) RefreshAfterWrite(u.Index);
+        OnPropertyChanged(nameof(FilteredUnits));
+        if (entry.Before.Length > 1)
+        {
+            Status(undo ? "BatchUndo" : "BatchRedo", entry.Before.Length);
+            return;
+        }
         Status(undo ? "Undone" : "Redone", entry.Index);
     }
 

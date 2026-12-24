@@ -110,6 +110,20 @@ for (int sample = 0; sample < inputs.Length; sample++)
             Verify(src, "Restore " + i);
         }
         Console.WriteLine("PASS backup, unchanged save, 16 numeric fields per unit, reopen and full restore x424");
+        var batch = expected.Select(u => u with { Fuel = u.Fuel ^ 1 }).ToArray();
+        var batchImage = (byte[])src.Clone();
+        foreach (var unit in batch) batchImage[52 + 50 * unit.Index + 37] ^= 1;
+        Reject<EncoderFallbackException>(() => service.WriteBatch(new[] { batch[0], batch[1] with { Name = "中" } }));
+        Verify(src, "Invalid last row changed the first");
+        File.WriteAllBytes(path, batchImage);
+        Reject<IOException>(() => service.WriteBatch(batch));
+        Verify(batchImage, "External change overwritten");
+        File.WriteAllBytes(path, src);
+        service.WriteBatch(batch);
+        Verify(batchImage, "Batch write");
+        service.WriteBatch(expected);
+        Verify(src, "Batch restore");
+        Console.WriteLine("PASS all 424 rows in one batch, restore, invalid last row, external change");
         var first = service.Open(path, 850)[0];
         service.WriteBack(first with { Name = "Città" });
         byte[] renamed = (byte[])src.Clone();

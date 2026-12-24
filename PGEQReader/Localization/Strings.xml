@@ -127,4 +127,13 @@
   <s key="Glyph15" zh-CN="车" ja="車" zh-TW="車" en="T" it="T" />
   <s key="Glyph16" zh-CN="运" ja="輸" zh-TW="運" en="A" it="A" />
   <s key="Glyph17" zh-CN="船" ja="船" zh-TW="船" en="S" it="N" />
+  <s key="Sheet" zh-TW="表格編輯" en="Table editor" it="Modifica in tabella" zh-CN="表格编辑" ja="表形式で編集" />
+  <s key="SheetHelp" zh-TW="雙擊編輯，選取起始格後用 Ctrl+V 貼上 Excel 多列資料。價格須為 12 的倍數。" en="Double-click to edit. Select a cell and press Ctrl+V to paste rows from Excel. Prices must be multiples of 12." it="Doppio clic per modificare. Seleziona una cella e incolla da Excel con Ctrl+V. Prezzi multipli di 12." zh-CN="双击编辑，选中起始单元格后按 Ctrl+V 粘贴 Excel 多行数据。价格须为 12 的倍数。" ja="ダブルクリックで編集。開始セルを選び Ctrl+V で Excel から貼り付けます。価格は 12 の倍数です。" />
+  <s key="SheetPending" zh-TW="請先儲存目前單位的修改。" en="Save the current unit before opening the table." it="Salva l’unità prima di aprire la tabella." zh-CN="请先保存当前单位的修改。" ja="先に現在のユニットを保存してください。" />
+  <s key="SheetSaved" zh-TW="已儲存 {0} 個單位" en="Saved {0} units" it="Unità salvate: {0}" zh-CN="已保存 {0} 个单位" ja="{0} ユニットを保存しました" />
+  <s key="BatchUndo" zh-TW="已復原 {0} 個單位" en="Undid changes to {0} units" it="Modifiche annullate per {0} unità" zh-CN="已撤销 {0} 个单位的修改" ja="{0} ユニットを元に戻しました" />
+  <s key="BatchRedo" zh-TW="已重做 {0} 個單位" en="Redid changes to {0} units" it="Modifiche ripetute per {0} unità" zh-CN="已重做 {0} 个单位的修改" ja="{0} ユニットをやり直しました" />
+  <s key="BadCell" zh-TW="#{0:000} {1} 請輸入 0–{2} 的整數" en="#{0:000} {1} requires an integer from 0 to {2}" it="#{0:000} {1} richiede un intero da 0 a {2}" zh-CN="#{0:000} {1} 请输入 0–{2} 的整数" ja="#{0:000} {1} は 0～{2} の整数を入力してください" />
+  <s key="BadPaste" zh-TW="請選取可編輯的起始格，貼上範圍內的矩形資料。" en="Select an editable cell and paste a rectangular range that fits." it="Seleziona una cella modificabile e incolla un rettangolo entro i limiti." zh-CN="请选中可编辑的起始单元格，粘贴范围内的矩形数据。" ja="編集可能なセルを選び、表に収まる長方形の範囲を貼り付けてください。" />
+  <s key="Discard" zh-TW="放棄修改" en="Discard changes" it="Scarta modifiche" zh-CN="放弃修改" ja="変更を破棄" />
 </strings>

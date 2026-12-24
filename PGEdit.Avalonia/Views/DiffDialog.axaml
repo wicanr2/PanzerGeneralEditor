@@ -17,8 +17,8 @@
                 <ItemsControl x:Name="DiffList">
                     <ItemsControl.ItemTemplate>
                         <DataTemplate x:DataType="models:DiffRow">
-                            <Grid ColumnDefinitions="170,*,Auto,*" Margin="0,4">
-                                <TextBlock Text="{Binding Field}" Classes="label" />
+                            <Grid ColumnDefinitions="220,*,Auto,*" Margin="0,4">
+                                <TextBlock Text="{Binding Field}" TextWrapping="Wrap" Classes="label" />
                                 <TextBlock Grid.Column="1" Text="{Binding Before}" TextTrimming="CharacterEllipsis"
                                            ToolTip.Tip="{Binding Before}"
                                            Foreground="{DynamicResource TextMutedBrush}"

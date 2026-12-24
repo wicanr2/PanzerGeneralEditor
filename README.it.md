@@ -21,6 +21,12 @@ La versione attuale usa Avalonia e .NET 8 su Windows, Linux e macOS. Il progetto
 
 Al primo salvataggio dopo l’apertura, l’editor crea nella stessa cartella una copia `.bak` con data e ora. **Ctrl+Z** annulla una modifica salvata e **Ctrl+Y** la ripristina. Entrambi i comandi scrivono direttamente sul file aperto. La cronologia conserva fino a 100 modifiche.
 
+## Modifica in tabella
+
+Apri una copia del file e premi **Ctrl+G**. Fai doppio clic su una cella per modificarla oppure copia da Excel un intervallo rettangolare senza intestazioni, seleziona la cella iniziale e premi **Ctrl+V**. Le righe seguono l’ordine del file. Il numero dell’unità è di sola lettura. Inserisci valori da 0 a 255 e prezzi da 0 a 3060 in multipli di 12. Premi **Ctrl+S**, verifica le modifiche e conferma il salvataggio. Nella finestra principale **Ctrl+Z** annulla l’intero gruppo e **Ctrl+Y** lo ripristina.
+
+![Modifica in tabella](images/table-it.png)
+
 ## Compatibilità dei file
 
 L’editor controlla la struttura del file. **La versione del gioco e la codifica dei nomi non vengono rilevate automaticamente.** La lingua dell’interfaccia è indipendente dalla codifica.

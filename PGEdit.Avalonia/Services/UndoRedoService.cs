@@ -4,12 +4,18 @@ using PGEdit.Avalonia.Models;
 namespace PGEdit.Avalonia.Services;
 
 /// <summary>
-/// 每筆 entry 是 (index, before, after),最多保留 100 步。
-/// MainWindowViewModel 在儲存或 unit 切換時主動 Push。
+/// 單筆與整批儲存都各佔一次復原紀錄，最多保留 100 步。
 /// </summary>
 public sealed class UndoRedoService
 {
-    public sealed record Entry(int Index, UnitDto Before, UnitDto After);
+    public sealed record Entry(UnitDto[] Before, UnitDto[] After)
+    {
+        public int Index { get; init; } = Before[0].Index;
+        public Entry(int index, UnitDto before, UnitDto after) : this(new[] { before }, new[] { after })
+        {
+            Index = index;
+        }
+    }
 
     private readonly LinkedList<Entry> _undo = new();
     private readonly Stack<Entry> _redo = new();

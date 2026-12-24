@@ -116,11 +116,11 @@ public sealed class EquipmentFileService
         };
     }
 
-    public void WriteBack(UnitDto u)
+    private byte[] Encode(UnitDto u, pgeq_reader pending)
     {
         if (FilePath is null) throw new InvalidOperationException(Ui.Text["NoFile"]);
         var name = NameBytes(u);
-        var pending = pgeq_reader.FromImage(_image);
+
         pending.set_attack(u.Index, u.SoftAttack, u.HardAttack, u.AirAttack, u.NavalAttack);
         pending.set_defense(u.Index, u.GroundDefense, u.AirDefense, u.CloseDefense);
         pending.set_initiative(u.Index, u.Initiative);
@@ -134,18 +134,42 @@ public sealed class EquipmentFileService
 
         var record = pending.RecordBytes(u.Index);
         name.CopyTo(record, 0);
+        return record;
+    }
+
+    public void WriteBack(UnitDto unit) => WriteBatch(new[] { unit });
+
+    public void WriteBatch(IReadOnlyList<UnitDto> units)
+    {
+        if (FilePath is null) throw new InvalidOperationException(Ui.Text["NoFile"]);
+        var pending = pgeq_reader.FromImage(_image);
+        var next = (byte[])_image.Clone();
+        var seen = new HashSet<int>();
+        foreach (var u in units)
+        {
+            if (!seen.Add(u.Index)) throw new InvalidDataException();
+            Encode(u, pending).CopyTo(next, Offset(u.Index));
+        }
+        var reader = pgeq_reader.FromImage(next);
         using var file = File.Open(FilePath, FileMode.Open, FileAccess.ReadWrite, FileShare.None);
         if (file.Length != _image.Length) throw new IOException();
-        var next = new byte[_image.Length];
-        file.ReadExactly(next);
-        if (!_image.AsSpan().SequenceEqual(next)) throw new IOException();
-        int offset = Offset(u.Index);
-        if (record.AsSpan().SequenceEqual(next.AsSpan(offset, record.Length))) return;
-        record.CopyTo(next, offset);
-        file.Position = offset;
-        file.Write(record);
-        file.Flush(true);
+        var actual = new byte[_image.Length];
+        file.ReadExactly(actual);
+        if (!_image.AsSpan().SequenceEqual(actual)) throw new IOException();
+        if (_image.AsSpan().SequenceEqual(next)) return;
+
+        // Validate the entire batch before writing. Keep the exclusive handle for rollback.
+        int start = units.Count == 1 ? Offset(units[0].Index) : 0;
+        int length = units.Count == 1 ? pgeq_reader.RecordSize : next.Length;
+        void Write(byte[] data)
+        {
+            file.Position = start;
+            file.Write(data, start, length);
+            file.Flush(true);
+        }
+        try { Write(next); }
+        catch (IOException) { Write(actual); throw; }
         _image = next;
-        _reader = pgeq_reader.FromImage(next);
+        _reader = reader;
     }
 }

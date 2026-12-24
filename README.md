@@ -43,6 +43,12 @@ Seleziona **Italiano** nella barra in alto. Per cambiare la codifica dei nomi, u
 
 ![繁體中文介面顯示 ME262A1 戰鬥機的攻防數值與能力雷達圖](images/avalonia-zh-TW.png)
 
+## Table editor
+
+Open a copy of the equipment file and press **Ctrl+G**. Double-click a cell to edit it, or select a starting cell and press **Ctrl+V** to paste a rectangular range from Excel without headers. Rows follow file order. The unit number is read-only. Enter values from 0 to 255 and prices from 0 to 3060 in multiples of 12. Press **Ctrl+S** to review the changes, then confirm to save them together. In the main window, **Ctrl+Z** undoes the entire batch and **Ctrl+Y** reapplies it.
+
+![Table editor](images/table-en.png)
+
 ## File compatibility
 
 The editor checks the equipment layout when opening a file. **Game edition and text encoding are not detected automatically.** A file can pass the layout checks and still display the wrong characters.

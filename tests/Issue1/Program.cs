@@ -1,3 +1,4 @@
+using Avalonia.Input;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Xml.Linq;
@@ -225,6 +226,71 @@ try
     Check(vm.ActiveEncoding.Contains("850") && vm.Editor.Name == "Città ø" && vm.Units.Count == 1 &&
           !vm.CanUndo && vm.BackupNotice == null, "reopen with the next encoding");
     Console.WriteLine("PASS reopen with a new path + CP850 and reset history");
+    foreach (var language in Enumerable.Range(0, tags.Length))
+    {
+        picker.SelectedIndex = language;
+        var labels = new EquipmentText(tags[language]);
+        var sheetPath = Local("sheet-" + language + ".eqp");
+        var source = File.ReadAllBytes("PGEQConsole/PANZEQUP.EQP");
+        File.WriteAllBytes(sheetPath, source);
+        vm.LoadFile(sheetPath);
+        Pump();
+        var opened = vm.SheetCommand.ExecuteAsync(null);
+        Pump();
+        if (opened.IsFaulted) throw opened.Exception!;
+        var sheet = window.OwnedWindows.OfType<SheetWindow>().Single();
+        var grid = sheet.GetVisualDescendants().OfType<DataGrid>().Single();
+        Check(sheet.Title == labels["Sheet"] && grid.Columns.Count == 18, "localized sheet");
+        using var rendered = sheet.CaptureRenderedFrame();
+        Check(rendered != null && grid.GetVisualDescendants().OfType<TextBlock>().Any(t => t.Text == "BF109e"), "rendered grid");
+        if (args.Length == 1)
+        {
+            Directory.CreateDirectory(args[0]);
+            rendered!.Save(Path.Combine(args[0], "table-" + tags[language] + ".png"));
+        }
+        Check(!sheet.Paste(0, 1, "22\t2\n3\t256") && !sheet.Paste(436, 1, "3\n4")
+            && !sheet.Paste(0, 14, "13") && !sheet.Paste(0, 0, "中")
+            && !sheet.Paste(0, 1, "1\t2\n3"), "invalid clipboard");
+        var gridRows = grid.ItemsSource!.Cast<SheetWindow.Row>().ToList();
+        Check(gridRows.All(r => !r.Dirty), "no partial paste");
+        grid.SelectedIndex = 0;
+        grid.CurrentColumn = grid.Columns[2];
+        sheet.Clipboard!.SetTextAsync("17\t18\r\n19\t20\r\n").GetAwaiter().GetResult();
+        grid.RaiseEvent(new KeyEventArgs { RoutedEvent = InputElement.KeyDownEvent, Key = Key.V, KeyModifiers = KeyModifiers.Control });
+        Pump();
+        Check(gridRows[0].Cells[1].Value == "17" && gridRows[1].Cells[2].Value == "20", "Ctrl+V");
+        grid.SelectedIndex = 1;
+        grid.CurrentColumn = grid.Columns[1];
+        grid.Focus();
+        Check(grid.BeginEdit(), "begin name edit");
+        Pump();
+        var nameBox = grid.GetVisualDescendants().OfType<TextBox>().Single(b => b.Text == "BF109f");
+        nameBox.Text = "Falco";
+        Pump();
+        Check(grid.CommitEdit() && gridRows[1].Cells[0].Value == "Falco", "commit name edit");
+        void ClickButton(Window w, string label)
+        {
+            w.GetVisualDescendants().OfType<Button>().Single(b => Equals(b.Content, label))
+                .RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            Pump();
+        }
+        ClickButton(sheet, labels["Save"]);
+        ClickButton(sheet.OwnedWindows.OfType<DiffDialog>().Single(), labels["Cancel"]);
+        Check(File.ReadAllBytes(sheetPath).SequenceEqual(source) && gridRows[1].Dirty, "cancel review");
+        ClickButton(sheet, labels["Save"]);
+        ClickButton(sheet.OwnedWindows.OfType<DiffDialog>().Single(), labels["Confirm"]);
+        byte[] changed = (byte[])source.Clone();
+        changed[73] = 17; changed[74] = 18; changed[123] = 19; changed[124] = 20;
+        Array.Clear(changed, 102, 20);
+        "Falco"u8.CopyTo(changed.AsSpan(102));
+        Check(opened.IsCompletedSuccessfully && File.ReadAllBytes(sheetPath).SequenceEqual(changed), "batch bytes");
+        Check(File.ReadAllBytes(Directory.GetFiles(temp, "sheet-" + language + ".eqp.*.bak").Single()).SequenceEqual(source), "batch backup");
+        vm.UndoCommand.Execute(null);
+        Check(!vm.CanUndo && File.ReadAllBytes(sheetPath).SequenceEqual(source), "batch undo");
+        vm.RedoCommand.Execute(null);
+        Check(File.ReadAllBytes(sheetPath).SequenceEqual(changed), "batch redo");
+        Console.WriteLine($"PASS {tags[language]} grid, invalid ranges, Ctrl+V, cancel, save, backup, undo and redo");
+    }
     if (args.Length == 1)
     {
         Directory.CreateDirectory(args[0]);
