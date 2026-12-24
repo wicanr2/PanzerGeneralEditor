@@ -1,6 +1,6 @@
 # Panzer General Editor
 
-[English](README.md) · [繁體中文](README.zh-TW.md) · **Italiano**
+[English](README.md) · [繁體中文](README.zh-TW.md) · **Italiano** · [简体中文](README.zh-CN.md) · [日本語](README.ja.md)
 
 Con PGEdit puoi modificare i nomi delle unità, i valori di attacco e difesa, il movimento, le scorte e il costo di acquisto nei file `PANZEQUP.EQP` di **Panzer General** e **Allied General**.
 
@@ -9,6 +9,8 @@ La versione attuale usa Avalonia e .NET 8 su Windows, Linux e macOS. Il progetto
 ![Interfaccia italiana con il caccia ME262A1 e il grafico delle caratteristiche](images/avalonia-it.png)
 
 [Interfaccia inglese](images/avalonia-en.png) · [Interfaccia in cinese tradizionale](images/avalonia-zh-TW.png)
+
+[Cinese semplificato](images/avalonia-zh-CN.png) · [Giapponese](images/avalonia-ja.png)
 
 ## Primi passi
 
@@ -34,7 +36,7 @@ I due file DOS contengono 21.252 byte ciascuno e differiscono in otto byte, tra 
 I nomi nei due file DOS contengono solo caratteri ASCII. La prova con il nome **Città** inserito in CP850 verifica la gestione dell’accento. La codifica di un’edizione italiana originale resta da confermare. Il caricamento dei file modificati nei giochi originali non è stato verificato.
 
 - I primi due byte indicano il numero di record in formato little-endian. L’editor accetta da 2 a 500 record di 50 byte, compreso il primo record `RESERVED`, e controlla la lunghezza esatta del file.
-- Sono disponibili Big5 (CP950, predefinita), DOS CP437, DOS CP850 e Windows-1252. Un nuovo nome può occupare fino a 19 byte più il terminatore nullo. Se il nome rimane invariato, l’editor conserva tutti i 20 byte originali.
+- Sono disponibili Big5 (CP950, predefinita), DOS CP437, DOS CP850 e Windows-1252. GBK e CP932 non sono supportati. Un nuovo nome può occupare fino a 19 byte più il terminatore nullo. Se il nome rimane invariato, l’editor conserva tutti i 20 byte originali.
 - Il costo di acquisto è espresso in multipli di 12. I valori intermedi vengono arrotondati al multiplo superiore.
 
 ## Compilazione e test
@@ -46,7 +48,7 @@ dotnet build PGEdit.Avalonia -c Release
 dotnet run --project PGEdit.Avalonia -c Release
 ```
 
-GitHub Actions esegue entrambe le suite a ogni push e pull request. La prima verifica i file di esempio e l’interfaccia nelle tre lingue. La seconda genera due file sintetici con la struttura DOS. I test lavorano su copie temporanee.
+GitHub Actions esegue entrambe le suite a ogni push e pull request. La prima verifica i file di esempio e l’interfaccia nelle cinque lingue. La seconda genera due file sintetici con la struttura DOS. I test lavorano su copie temporanee.
 
 ```sh
 dotnet run --project tests/Issue1 -c Release

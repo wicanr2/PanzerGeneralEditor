@@ -31,7 +31,7 @@ public partial class MainWindowViewModel : ObservableObject
     [ObservableProperty] private UnitEditorViewModel _editor = new();
     [ObservableProperty] private int _languageIndex = Array.IndexOf(Ui.Tags, Ui.Text.Language);
     [ObservableProperty] private int _encodingIndex;
-    public string[] Languages { get; } = { "繁體中文", "English", "Italiano" };
+    public string[] Languages { get; } = { "繁體中文", "English", "Italiano", "简体中文", "日本語" };
     public string[] Encodings { get; } = { "Big5 (CP950)", "DOS CP437", "DOS CP850", "Windows-1252" };
     private static readonly int[] CodePages = { 950, 437, 850, 1252 };
     private string _statusKey = "Ready";

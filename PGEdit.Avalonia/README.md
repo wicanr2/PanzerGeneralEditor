@@ -7,7 +7,7 @@
 
 ## Interface language · Lingua dell’interfaccia · 介面語言
 
-Choose **English**, **Italiano** or **繁體中文** in the top bar. The choice is saved locally.
+Choose **English**, **Italiano**, **繁體中文**, **简体中文** or **日本語** in the top bar. The choice is saved locally.
 The selector below the unit list changes the name encoding for the **next file you open**.
 Reopen a copy if names look wrong. Check accented names before editing. A successful
 decode alone cannot identify the edition or code page.
@@ -16,10 +16,10 @@ Scegli **Italiano** nella barra in alto. Il selettore sotto l’elenco delle uni
 la codifica dei nomi per il **prossimo file**. Se gli accenti sono errati, cambia codifica
 e riapri una copia del file. Cambiare lingua non traduce i nomi nel gioco.
 
-上方選單會立即切換介面，保留目前編輯內容。首次依系統語言選擇繁中、義文或英文，其後優先讀取
+上方選單會立即切換介面，保留目前編輯內容。首次依系統語言選擇繁中、簡中、日文、義文或英文，其後優先讀取
 LocalApplicationData 下的 `PGEdit.Avalonia/language.txt`。無寫入權限時只在本次執行有效。
 `PGEDIT_SETTINGS_DIR` 可覆寫設定根目錄供測試隔離。共用字串在
-`PGEQReader/Localization/Strings.xml`，每個 key 都要有 zh-TW、en 和 it。舊版
+`PGEQReader/Localization/Strings.xml`，每個 key 都要有 zh-TW、zh-CN、ja、en 和 it。舊版
 `get_type_name(int)` 保留原行為，另有接受 `EquipmentText` 的多載。
 
 - 左下方可選 CP950（原預設）、437、850、1252，於下次開檔生效。請確認目前編碼及名稱，先用副本試改。

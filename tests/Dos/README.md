@@ -23,6 +23,6 @@ Both files have a two-byte little-endian count of 425, followed by one reserved 
 - Compare decoded fields with an independent byte parser under CP437, CP850, CP950 and Windows-1252.
 - For each unit, check unchanged saves, change 16 numeric fields together, compare the entire file with expected bytes, reopen, restore and compare again.
 - Round-trip a synthetic CP850 name (`Città`) and reject invalid names, truncated data, incorrect counts and damaged reserved markers.
-- Render a headless Avalonia window in all three languages with pending edits. Confirm the Italian save dialog, verify the single-byte change and backup, then undo, redo and undo again.
+- Render a headless Avalonia window in all five languages with pending edits. Confirm the Simplified Chinese save dialog for the floppy sample and the Japanese dialog for the CD sample, verify the single-byte change and backup, then undo, redo and undo again.
 
 Both reference files passed on Linux with .NET 8 and the v1.1.0 editor. All their names were ASCII. Translated game files, the packaged Windows executable and in-game loading require separate checks.

@@ -1,6 +1,6 @@
 # 裝甲元帥編輯器 (Panzer General Editor)
 
-[English](README.md) · **繁體中文** · [Italiano](README.it.md)
+[English](README.md) · **繁體中文** · [Italiano](README.it.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md)
 
 針對 **Panzer General (DOS/WIN95)** 與 **Allied General** 的裝備檔
 (`PANZEQUP.EQP`) 編輯器。可讀取與修改每個單位的數值:攻擊力、防禦力、
@@ -19,17 +19,17 @@
 
 ## PGEdit.Avalonia
 
-上方選單可即時切換 **繁體中文、英文及義大利文**。切換時會保留目前的單位、搜尋條件和未儲存的修改。
+上方選單可即時切換 **繁體中文、英文、義大利文、簡體中文及日文**。切換時會保留目前的單位、搜尋條件和未儲存的修改。
 
 ![繁體中文介面，選取第 006 號戰鬥機 ME262A1](images/avalonia-zh-TW.png)
 
-[英文介面](images/avalonia-en.png) · [義大利文介面](images/avalonia-it.png)
+[英文介面](images/avalonia-en.png) · [義大利文介面](images/avalonia-it.png) · [簡中介面](images/avalonia-zh-CN.png) · [日文介面](images/avalonia-ja.png)
 
 ### 第一次使用
 
 請先複製一份 `PANZEQUP.EQP`。在左下角選擇名稱編碼，再按 Ctrl+O 開啟副本。若中文或重音字顯示異常，換編碼後重新開啟。編輯完成後先按 Ctrl+S 核對差異並存檔，再切換到另一個單位。復原與重做會直接寫入目前檔案。
 
-介面語言與檔案編碼分開設定。可手動選擇 CP950、CP437、CP850 或 Windows-1252。改名上限為 19 bytes，另保留一個結尾 NUL。未改名時會保留原有的 20 bytes。
+介面語言與檔案編碼分開設定。可手動選擇 CP950、CP437、CP850 或 Windows-1252。目前不支援 GBK 或日文 CP932。改名上限為 19 bytes，另保留一個結尾 NUL。未改名時會保留原有的 20 bytes。
 
 ### 檔案相容性
 

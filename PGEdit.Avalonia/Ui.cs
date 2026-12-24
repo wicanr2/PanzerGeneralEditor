@@ -9,8 +9,8 @@ namespace PGEdit.Avalonia;
 
 internal static class Ui
 {
-    internal static readonly string[] Tags = { "zh-TW", "en", "it" };
-    private static readonly EquipmentText[] Catalogs = { new("zh-TW"), new("en"), new("it") };
+    internal static readonly string[] Tags = { "zh-TW", "en", "it", "zh-CN", "ja" };
+    private static readonly EquipmentText[] Catalogs = Array.ConvertAll(Tags, tag => new EquipmentText(tag));
     private static string SettingsPath => Path.Combine(
         Environment.GetEnvironmentVariable("PGEDIT_SETTINGS_DIR") ??
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
@@ -26,9 +26,12 @@ internal static class Ui
 
     public static void Initialize()
     {
-        var tag = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName switch
+        var culture = CultureInfo.CurrentUICulture;
+        var tag = culture.TwoLetterISOLanguageName switch
         {
-            "zh" => "zh-TW", "it" => "it", _ => "en"
+            "zh" when culture.Name is "zh-CN" or "zh-SG" ||
+                      culture.Name.StartsWith("zh-Hans", StringComparison.OrdinalIgnoreCase) => "zh-CN",
+            "zh" => "zh-TW", "ja" => "ja", "it" => "it", _ => "en"
         };
         try
         {

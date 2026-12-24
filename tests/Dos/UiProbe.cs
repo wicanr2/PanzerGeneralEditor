@@ -50,7 +50,7 @@ static class UiProbe
                 var edited = (byte[])src.Clone();
                 edited[offset] ^= 1;
                 vm.Editor.SoftAttack = edited[offset];
-                foreach (int language in new[] { 0, 1, 2 })
+                foreach (int language in new[] { 0, 1, 3, 4, 2 })
                 {
                     picker.SelectedIndex = language;
                     Pump();
@@ -59,12 +59,17 @@ static class UiProbe
                         && vm.Editor.IsDirty && vm.Editor.SoftAttack == edited[offset]
                         && vm.Editor.Name == "GB Archer" && File.ReadAllBytes(path).SequenceEqual(src), "Language change");
                 }
+                var (index, title, button, tag) = n == 0
+                    ? (3, "确认更改", "确认保存", "zh-CN")
+                    : (4, "変更の確認", "保存する", "ja");
+                picker.SelectedIndex = index;
+                Pump();
                 var task = vm.SaveCommand.ExecuteAsync(null);
                 Pump();
                 var dlg = window.OwnedWindows.OfType<DiffDialog>().Single();
-                Require(dlg.Title == "Verifica modifiche", "Italian dialog");
+                Require(dlg.Title == title, tag + " dialog");
                 var confirm = dlg.GetVisualDescendants().OfType<Button>()
-                    .Single(b => Equals(b.Content, "Conferma salvataggio"));
+                    .Single(b => Equals(b.Content, button));
                 confirm.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
                 Pump();
                 Require(task.IsCompletedSuccessfully && File.ReadAllBytes(path).SequenceEqual(edited), "Save");
@@ -76,7 +81,7 @@ static class UiProbe
                 Require(File.ReadAllBytes(path).SequenceEqual(edited), "Redo");
                 vm.UndoCommand.Execute(null);
                 Require(File.ReadAllBytes(path).SequenceEqual(src), "Final undo");
-                Console.WriteLine($"PASS sample {n + 1} headless zh-TW/en/it CP850, Italian save GB Archer {src[offset]} -> {edited[offset]} at {offset}, backup, undo, redo, undo");
+                Console.WriteLine($"PASS sample {n + 1} headless zh-TW/en/zh-CN/ja/it CP850, {tag} save GB Archer {src[offset]} -> {edited[offset]} at {offset}, backup, undo, redo, undo");
             }
             window.Close();
         }

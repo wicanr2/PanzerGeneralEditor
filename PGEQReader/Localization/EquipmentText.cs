@@ -33,7 +33,7 @@ namespace PGEQReader
 
         public EquipmentText(string language)
         {
-            Language = language == "it" || language == "zh-TW" ? language : "en";
+            Language = language == "ja" || language == "zh-CN" || language == "it" || language == "zh-TW" ? language : "en";
             values = Rows.ToDictionary(r => Required(r, "key"), r =>
                 r.Attribute(Language) == null ? Required(r, "en") : Required(r, Language));
         }

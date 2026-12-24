@@ -42,12 +42,13 @@ byte[] Fixture(int count, byte[] name)
 }
 try
 {
-    var tags = new[] { "zh-TW", "en", "it" };
+    var tags = new[] { "zh-TW", "en", "it", "zh-CN", "ja" };
     var rows = XDocument.Load("PGEQReader/Localization/Strings.xml").Root!.Elements().ToList();
     string Slots(string s) => string.Join(",", Regex.Matches(s, @"\{[^}]+\}").Select(m => m.Value).Order());
     foreach (var tag in tags)
     {
         var catalog = new EquipmentText(tag);
+        Check(catalog.Language == tag, "catalog " + tag);
         foreach (var row in rows)
         {
             var key = row.Attribute("key")!.Value;
@@ -59,7 +60,7 @@ try
     }
     Check(new pgeq_reader().get_type_name(8) == "戰鬥機", "legacy reader");
     Check(new EquipmentText("xx")["Open"] == "Open…", "fallback");
-    Console.WriteLine($"PASS {rows.Count} resource keys × 3, placeholders and reader fallback");
+    Console.WriteLine($"PASS {rows.Count} resource keys × {tags.Length}, placeholders and reader fallback");
 
     var service = new EquipmentFileService();
     foreach (var source in new[] { "PGCht/PANZEQUP.EQP", "PGCht/PANZEQUP.EQP-org", "PGEQConsole/PANZEQUP.EQP" })
@@ -178,14 +179,14 @@ try
     vm.SelectedUnit = vm.Units[0];
     vm.Editor.SoftAttack = 9;
     var selected = vm.SelectedUnit;
-    foreach (int i in new[] { 0, 1, 2 })
+    foreach (int i in new[] { 0, 1, 3, 4, 2 })
     {
         picker.SelectedIndex = i;
         Pump();
         var text = new EquipmentText(tags[i]);
+        Check(File.ReadAllText(Local("PGEdit.Avalonia/language.txt")) == tags[i], "remember " + tags[i]);
         using var frame = window.CaptureRenderedFrame();
         Check(frame != null, "headless render");
-        if (args.Length == 1) frame!.Save(Path.Combine(args[0], tags[i] + ".png"));
         Check(window.Title == text["Title"] && vm.LanguageIndex == i, "window " + window.Title);
         Check(vm.SelectedUnit == selected && vm.Editor.IsDirty && vm.Editor.SoftAttack == 9 &&
               vm.SearchQuery == "Caccia" && vm.FilteredUnits.Count() == 1, "lost edits");
@@ -224,6 +225,21 @@ try
     Check(vm.ActiveEncoding.Contains("850") && vm.Editor.Name == "Città ø" && vm.Units.Count == 1 &&
           !vm.CanUndo && vm.BackupNotice == null, "reopen with the next encoding");
     Console.WriteLine("PASS reopen with a new path + CP850 and reset history");
+    if (args.Length == 1)
+    {
+        Directory.CreateDirectory(args[0]);
+        string sample = Local("PANZEQUP.EQP");
+        File.Copy("PGEQConsole/PANZEQUP.EQP", sample, true);
+        vm.LoadFile(sample);
+        vm.SelectedUnit = vm.Units.Single(u => u.Name == "ME262A1");
+        foreach (int i in Enumerable.Range(0, tags.Length))
+        {
+            picker.SelectedIndex = i;
+            Pump();
+            using var frame = window.CaptureRenderedFrame();
+            frame!.Save(Path.Combine(args[0], tags[i] + ".png"));
+        }
+    }
     window.Close();
 }
 finally { Directory.Delete(temp, true); }

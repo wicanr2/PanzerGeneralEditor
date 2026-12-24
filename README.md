@@ -1,6 +1,6 @@
 # Panzer General Editor
 
-**English** · [繁體中文](README.zh-TW.md) · [Italiano](README.it.md)
+**English** · [繁體中文](README.zh-TW.md) · [Italiano](README.it.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md)
 
 Edit unit names, attack and defense values, movement, supply and purchase costs in
 `PANZEQUP.EQP` files from **Panzer General** and **Allied General**. The desktop
@@ -19,7 +19,7 @@ dotnet run --project PGEdit.Avalonia -c Release
 ```
 
 1. Make a working copy of your equipment file. To try the editor without touching a game installation, copy [the sample file](PGEQConsole/PANZEQUP.EQP).
-2. Choose **English**, **Italiano** or **繁體中文** in the top bar. The editor remembers your choice.
+2. Choose **English**, **Italiano**, **繁體中文**, **简体中文** or **日本語** in the top bar. The editor remembers your choice.
 3. Select the unit name encoding below the list, then press **Ctrl+O** to open the copy. If accents or Chinese characters look wrong, change the encoding and reopen the file.
 4. Search by name or unit class. Select a unit, adjust its values and press **Ctrl+S** to review the changes. Save before selecting another unit.
 
@@ -28,6 +28,8 @@ The first save after opening a file creates a timestamped `.bak` beside it. **Ct
 ## Interface languages
 
 Switching languages keeps the current selection, search text and unsaved edits. The screenshots show the same unit from the same file. The name **ME262A1** and its values stay the same while the labels change.
+
+[Simplified Chinese screenshot](images/avalonia-zh-CN.png) · [Japanese screenshot](images/avalonia-ja.png)
 
 ### Italiano
 
@@ -56,7 +58,7 @@ Both DOS files contain 21,252 bytes (425 records including `RESERVED`). They dif
 The regression tests cover the editor. Loading edited files in each original game is still unverified.
 
 - **Layout.** The first two bytes give the little-endian record count. Each record occupies 50 bytes. The editor accepts 2–500 records including the first `RESERVED` record and checks the exact file length. Some mods may use another layout. See the [format notes](doc/PANZEQUPAnalysis.txt).
-- **Unit names.** Choose Big5 (CP950), DOS CP437, DOS CP850 or Windows-1252 before opening a file. The default is CP950. A new name can use up to 19 encoded bytes plus a terminating zero. Unchanged names retain all 20 original bytes.
+- **Unit names.** Choose Big5 (CP950), DOS CP437, DOS CP850 or Windows-1252 before opening a file. The default is CP950. The Simplified Chinese and Japanese interfaces do not add support for GBK or CP932. A new name can use up to 19 encoded bytes plus a terminating zero. Unchanged names retain all 20 original bytes.
 - **Cost.** Purchase prices are stored in multiples of 12. The editor rounds an intermediate value up to the next multiple.
 
 ## Build and test
@@ -84,7 +86,7 @@ For a Linux build with Docker, run `./PGEdit.Avalonia/docker-build.sh linux-x64`
 | --- | --- |
 | [PGEdit.Avalonia](PGEdit.Avalonia/) | Desktop UI, unit list, stat sliders, radar chart and save preview |
 | [PGEQReader](PGEQReader/) | Equipment reader shared by the two editors |
-| [Strings.xml](PGEQReader/Localization/Strings.xml) | Shared labels and messages. Keep the same format placeholders in all three languages. |
+| [Strings.xml](PGEQReader/Localization/Strings.xml) | Shared labels and messages. Keep the same format placeholders in all five languages. |
 | [tests/Issue1](tests/Issue1/) | Regression tests for localization and equipment files |
 | [tools](tools/README.md) | Data exploration and unit icon extraction |
 | [PGEdit](PGEdit/) | Legacy Windows Forms project for Visual Studio 2012 and .NET Framework 4.5 |
