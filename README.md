@@ -1,6 +1,6 @@
 # Panzer General Editor
 
-**English** · [繁體中文](README.zh-TW.md) · [Italiano](#italiano)
+**English** · [繁體中文](README.zh-TW.md) · [Italiano](README.it.md)
 
 Edit unit names, attack and defense values, movement, supply and purchase costs in
 `PANZEQUP.EQP` files from **Panzer General** and **Allied General**. The desktop
@@ -68,7 +68,7 @@ dotnet run --project tests/Issue1 -c Release
 dotnet run --project tests/Dos -c Release
 ```
 
-The DOS suite generates two synthetic files by default. To repeat the original file checks, [supply both reference files locally](tests/Dos/README.md).
+GitHub Actions runs both commands on pushes and pull requests. The DOS suite generates two synthetic files by default. To repeat the original file checks, [supply both reference files locally](tests/Dos/README.md).
 
 To build a self-contained desktop executable, choose a runtime identifier such as `win-x64`, `linux-x64`, `osx-arm64` or `osx-x64`.
 

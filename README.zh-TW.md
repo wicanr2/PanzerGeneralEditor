@@ -1,6 +1,6 @@
 # 裝甲元帥編輯器 (Panzer General Editor)
 
-[English](README.md) · **繁體中文**
+[English](README.md) · **繁體中文** · [Italiano](README.it.md)
 
 針對 **Panzer General (DOS/WIN95)** 與 **Allied General** 的裝備檔
 (`PANZEQUP.EQP`) 編輯器。可讀取與修改每個單位的數值:攻擊力、防禦力、
@@ -31,7 +31,17 @@
 
 介面語言與檔案編碼分開設定。可手動選擇 CP950、CP437、CP850 或 Windows-1252。改名上限為 19 bytes，另保留一個結尾 NUL。未改名時會保留原有的 20 bytes。
 
-目前只檢查檔案結構，尚未自動判斷遊戲版本或編碼。DOS 1.2 軟碟版與光碟版各一份裝備檔（21,252 bytes）均通過 424 筆裝備的讀取、修改、重開與逐位元組還原測試。兩份檔案的名稱均為 ASCII，無法據此確認其他語系的編碼。尚未在 DOS、WIN95 或 Allied General 遊戲中載入修改後的檔案。詳見 [DOS 測試說明](tests/Dos/README.md)。
+### 檔案相容性
+
+開檔時會檢查檔案長度與第一筆 `RESERVED`。前兩個位元組以小端序記錄總筆數，含保留筆在內可接受 2 至 500 筆，每筆 50 bytes。遊戲版本與編碼仍需手動確認。
+
+| 遊戲版本 | 編輯器驗證結果 |
+|---|---|
+| Panzer General DOS 1.2 | 軟碟版與光碟版各一份，均為 21,252 bytes。每份 424 筆裝備全數通過讀取、修改、重開與逐位元組還原測試。 |
+| Panzer General Windows 95 | 儲存庫內三份樣本通過讀寫測試，原始發行版本尚未確認。 |
+| Allied General Windows | 1.1 版文件所載的檔案大小與儲存庫樣本一致，仍不足以確認遊戲版本。 |
+
+兩份 DOS 檔案有 8 個位元組不同，包括 `GB Archer` 的對軟目標攻擊力。儲存庫範例比 DOS 樣本多 13 筆，建議使用自己遊戲版本的裝備檔副本。兩份 DOS 樣本的名稱都是 ASCII，無法據此確認其他語系的編碼。尚未在原版遊戲中載入修改後的檔案。
 
 ### 功能
 
@@ -101,6 +111,13 @@ PGEdit.Avalonia/
 
 ```bash
 dotnet run --project tests/Issue1 -c Release
+dotnet run --project tests/Dos -c Release
+```
+
+GitHub Actions 會在推送與提出 Pull Request 時執行上述兩組測試。DOS 測試預設產生兩份合成資料。若要重測 DOS 1.2 實檔，請依序提供軟碟版與光碟版的檔案路徑，測試前會核對 SHA-256。詳見 [DOS 測試說明](tests/Dos/README.md)。
+
+```bash
+dotnet run --project tests/Dos -c Release -- /path/to/floppy/PANZEQUP.EQP /path/to/cd/DAT/PANZEQUP.EQP
 ```
 
 ## 工具 (tools/)
