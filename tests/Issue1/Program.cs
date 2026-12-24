@@ -1,3 +1,4 @@
+using ClosedXML.Excel;
 using Avalonia.Input;
 using System.Text;
 using System.Text.RegularExpressions;
@@ -253,21 +254,80 @@ try
             && !sheet.Paste(0, 1, "1\t2\n3"), "invalid clipboard");
         var gridRows = grid.ItemsSource!.Cast<SheetWindow.Row>().ToList();
         Check(gridRows.All(r => !r.Dirty), "no partial paste");
+        foreach (var key in new[] { "ExportExcel", "ImportExcel" })
+            Check(sheet.GetVisualDescendants().OfType<Button>().Any(b => Equals(b.Content, labels[key])), key);
+        byte[] originalBook = sheet.ExportWorkbook();
+        sheet.ImportWorkbook(new MemoryStream(originalBook));
+        Check(gridRows.All(r => !r.Dirty), "unchanged workbook");
+        if (args.Length == 1) File.WriteAllBytes(Path.Combine(args[0], tags[language] + ".xlsx"), originalBook);
+        byte[] Edited(Action<XLWorkbook> change)
+        {
+            using var book = new XLWorkbook(new MemoryStream(originalBook));
+            var page = book.Worksheet("Equipment");
+            Check(page.Cell("C1").GetString() == labels["SoftAttack"], "localized header");
+            page.Cell("C2").Value = 17;
+            page.Cell("D2").Value = 18;
+            page.Cell("C3").Value = 19;
+            page.Cell("D3").Value = 20;
+            page.Cell("B3").Value = "Falco";
+            change(book);
+            using var output = new MemoryStream();
+            book.SaveAs(output);
+            return output.ToArray();
+        }
+        if (language == 0)
+        {
+            foreach (var invalid in new Action<XLWorkbook>[] {
+                b => b.Worksheet("Equipment").Cell("A3").Value = 0,
+                b => b.Worksheet("Equipment").Cell("A438").Value = 999,
+                b => b.Worksheet("Equipment").Row(438).Delete(),
+                b => b.Worksheet("Equipment").Cell("C1").Value = "Edited",
+                b => b.Worksheet("Equipment").Cell("C438").Value = 256,
+                b => b.Worksheet("Equipment").Cell("C438").Value = 0.5,
+                b => b.Worksheet("Equipment").Cell("P438").Value = 13,
+                b => b.Worksheet("Equipment").Cell("B438").Value = "中",
+                b => b.Worksheet("Equipment").Cell("C438").FormulaA1 = "1+1",
+                b => b.Worksheet("PGEdit").Cell("A2").Value = "wrong",
+                b => b.Worksheet("PGEdit").Cell("A3").Value = 950
+            })
+            {
+                var badBook = Edited(invalid);
+                Reject<InvalidDataException>(() => sheet.ImportWorkbook(new MemoryStream(badBook)));
+                Check(gridRows.All(r => !r.Dirty) && File.ReadAllBytes(sheetPath).SequenceEqual(source), "partial import");
+            }
+            Reject<InvalidDataException>(() => sheet.ImportWorkbook(new MemoryStream(new byte[16])));
+            Console.WriteLine("PASS XLSX invalid IDs, missing rows, headers, bounds, encoding, cost, formulas, source and corrupt input");
+        }
+        var sorted = Edited(b =>
+        {
+            var page = b.Worksheet("Equipment");
+            for (int col = 1; col <= 18; col++)
+            {
+                var a = page.Cell(2, col);
+                var z = page.Cell(3, col);
+                (a.Value, z.Value) = (z.Value, a.Value);
+            }
+        });
+        sheet.ImportWorkbook(new MemoryStream(sorted));
+        Check(gridRows[0].Cells[1].Value == "17" && gridRows[1].Cells[0].Value == "Falco", "sorted IDs");
+        Reject<InvalidDataException>(() => sheet.ImportWorkbook(new MemoryStream(originalBook)));
+        Check(File.ReadAllBytes(sheetPath).SequenceEqual(source), "import is staged");
+        Console.WriteLine($"PASS {tags[language]} XLSX export, import, sorted IDs and pending edit guard");
         grid.SelectedIndex = 0;
         grid.CurrentColumn = grid.Columns[2];
-        sheet.Clipboard!.SetTextAsync("17\t18\r\n19\t20\r\n").GetAwaiter().GetResult();
+        sheet.Clipboard!.SetTextAsync("21\t18\r\n19\t20\r\n").GetAwaiter().GetResult();
         grid.RaiseEvent(new KeyEventArgs { RoutedEvent = InputElement.KeyDownEvent, Key = Key.V, KeyModifiers = KeyModifiers.Control });
         Pump();
-        Check(gridRows[0].Cells[1].Value == "17" && gridRows[1].Cells[2].Value == "20", "Ctrl+V");
+        Check(gridRows[0].Cells[1].Value == "21" && gridRows[1].Cells[2].Value == "20", "Ctrl+V");
         grid.SelectedIndex = 1;
         grid.CurrentColumn = grid.Columns[1];
         grid.Focus();
         Check(grid.BeginEdit(), "begin name edit");
         Pump();
-        var nameBox = grid.GetVisualDescendants().OfType<TextBox>().Single(b => b.Text == "BF109f");
-        nameBox.Text = "Falco";
+        var nameBox = grid.GetVisualDescendants().OfType<TextBox>().Single(b => b.Text == "Falco");
+        nameBox.Text = "Falco2";
         Pump();
-        Check(grid.CommitEdit() && gridRows[1].Cells[0].Value == "Falco", "commit name edit");
+        Check(grid.CommitEdit() && gridRows[1].Cells[0].Value == "Falco2", "commit name edit");
         void ClickButton(Window w, string label)
         {
             w.GetVisualDescendants().OfType<Button>().Single(b => Equals(b.Content, label))
@@ -280,9 +340,9 @@ try
         ClickButton(sheet, labels["Save"]);
         ClickButton(sheet.OwnedWindows.OfType<DiffDialog>().Single(), labels["Confirm"]);
         byte[] changed = (byte[])source.Clone();
-        changed[73] = 17; changed[74] = 18; changed[123] = 19; changed[124] = 20;
+        changed[73] = 21; changed[74] = 18; changed[123] = 19; changed[124] = 20;
         Array.Clear(changed, 102, 20);
-        "Falco"u8.CopyTo(changed.AsSpan(102));
+        "Falco2"u8.CopyTo(changed.AsSpan(102));
         Check(opened.IsCompletedSuccessfully && File.ReadAllBytes(sheetPath).SequenceEqual(changed), "batch bytes");
         Check(File.ReadAllBytes(Directory.GetFiles(temp, "sheet-" + language + ".eqp.*.bak").Single()).SequenceEqual(source), "batch backup");
         vm.UndoCommand.Execute(null);

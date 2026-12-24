@@ -49,6 +49,15 @@ Open a copy of the equipment file and press **Ctrl+G**. Double-click a cell to e
 
 ![Table editor](images/table-en.png)
 
+### Edit in Excel (.xlsx)
+
+1. Open a copy of your EQP file, press **Ctrl+G** and choose **Export Excel**. The workbook contains the current table, including pending edits.
+2. Edit the **Equipment** sheet in Excel. Keep the headers and ID column intact. You can sort entire rows, including IDs. Keep all units, use plain values and paste formula results as values. Save as `.xlsx` and close the workbook.
+3. Return to the same unchanged EQP with the same encoding. Save or discard any pending edits before choosing **Import Excel**. If you saved changes to the EQP, export a fresh workbook first.
+4. Press **Ctrl+S** to review and confirm. Import alone leaves the file untouched. **Ctrl+Z** in the main window undoes the batch.
+
+PGEdit checks the file fingerprint, encoding and unit IDs. Keep the hidden **PGEdit** sheet. Generic workbooks and macros are unsupported. The editor itself does not require Excel.
+
 ## File compatibility
 
 The editor checks the equipment layout when opening a file. **Game edition and text encoding are not detected automatically.** A file can pass the layout checks and still display the wrong characters.

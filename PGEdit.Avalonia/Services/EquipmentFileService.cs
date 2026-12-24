@@ -17,6 +17,7 @@ public sealed class EquipmentFileService
     public string? FilePath { get; private set; }
     public bool IsLoaded => FilePath != null;
     public int CodePage => _codec.CodePage;
+    public string SourceHash => Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(_image));
     private static int Offset(int i) => pgeq_reader.FirstUnit + i * pgeq_reader.RecordSize;
 
     public IReadOnlyList<UnitDto> Open(string path, int codePage = 950)

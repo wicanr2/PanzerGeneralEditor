@@ -136,4 +136,12 @@
   <s key="BadCell" zh-TW="#{0:000} {1} 請輸入 0–{2} 的整數" en="#{0:000} {1} requires an integer from 0 to {2}" it="#{0:000} {1} richiede un intero da 0 a {2}" zh-CN="#{0:000} {1} 请输入 0–{2} 的整数" ja="#{0:000} {1} は 0～{2} の整数を入力してください" />
   <s key="BadPaste" zh-TW="請選取可編輯的起始格，貼上範圍內的矩形資料。" en="Select an editable cell and paste a rectangular range that fits." it="Seleziona una cella modificabile e incolla un rettangolo entro i limiti." zh-CN="请选中可编辑的起始单元格，粘贴范围内的矩形数据。" ja="編集可能なセルを選び、表に収まる長方形の範囲を貼り付けてください。" />
   <s key="Discard" zh-TW="放棄修改" en="Discard changes" it="Scarta modifiche" zh-CN="放弃修改" ja="変更を破棄" />
+  <s key="ExportExcel" zh-TW="匯出 Excel" en="Export Excel" it="Esporta Excel" zh-CN="导出 Excel" ja="Excel に出力" />
+  <s key="ImportExcel" zh-TW="匯入 Excel" en="Import Excel" it="Importa Excel" zh-CN="导入 Excel" ja="Excel から読込" />
+  <s key="WorkbookInvalid" zh-TW="請使用匯出的 .xlsx，保留欄名及所有 ID，僅填入值，不使用公式。" en="Use the exported .xlsx with all IDs and original headers. Enter values only, without formulas." it="Usa il file .xlsx esportato con tutti gli ID e le intestazioni originali. Inserisci solo valori, senza formule." zh-CN="请使用导出的 .xlsx，保留列名和全部 ID，只填入值，不使用公式。" ja="出力した .xlsx の全 ID と見出しを保持し、数式ではなく値を入力してください。" />
+  <s key="WorkbookSource" zh-TW="裝備檔內容或編碼與匯出時不同，請重新匯出。" en="The equipment file or encoding has changed. Export a new workbook." it="Il file o la codifica è cambiato. Esporta di nuovo." zh-CN="装备文件内容或编码与导出时不同，请重新导出。" ja="装備ファイルまたは文字コードが異なります。再度出力してください。" />
+  <s key="WorkbookPending" zh-TW="請先儲存或放棄表格修改，再匯入。" en="Save or discard pending table edits before importing." it="Salva o scarta le modifiche prima di importare." zh-CN="请先保存或放弃表格修改，再导入。" ja="表の変更を保存または破棄してから読み込んでください。" />
+  <s key="WorkbookExported" zh-TW="已匯出 {0} 個單位至 {1}" en="Exported {0} units to {1}" it="Esportate {0} unità in {1}" zh-CN="已导出 {0} 个单位到 {1}" ja="{0} ユニットを {1} に出力しました" />
+  <s key="WorkbookImported" zh-TW="匯入後有 {0} 個單位變更。按 Ctrl+S 核對後儲存。" en="{0} units changed. Press Ctrl+S to review and save." it="Unità modificate: {0}. Premi Ctrl+S per verificare e salvare." zh-CN="导入后有 {0} 个单位更改。按 Ctrl+S 核对后保存。" ja="{0} ユニットを変更しました。Ctrl+S で確認して保存します。" />
+  <s key="WorkbookCost" zh-TW="#{0:000} 價格須為 12 的倍數。" en="#{0:000} Price must be a multiple of 12." it="#{0:000} Il prezzo deve essere un multiplo di 12." zh-CN="#{0:000} 价格须为 12 的倍数。" ja="#{0:000} 価格は 12 の倍数にしてください。" />
 </strings>

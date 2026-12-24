@@ -27,6 +27,15 @@ Apri una copia del file e premi **Ctrl+G**. Fai doppio clic su una cella per mod
 
 ![Modifica in tabella](images/table-it.png)
 
+### Modifica con Excel (.xlsx)
+
+1. Apri una copia del file EQP, premi **Ctrl+G** e scegli **Esporta Excel**. La cartella di lavoro include anche le modifiche in sospeso.
+2. Modifica i nomi e i valori nel foglio **Equipment**. Mantieni tutte le unità, le intestazioni e gli ID. Se ordini i dati, sposta le righe intere, ID compresi. Incolla i risultati delle formule come valori, salva in formato `.xlsx` e chiudi il file.
+3. Torna allo stesso file EQP invariato con la stessa codifica. Salva o scarta le modifiche in sospeso prima di scegliere **Importa Excel**. Se hai salvato modifiche al file EQP, esportalo di nuovo.
+4. L’importazione aggiorna solo la tabella. Premi **Ctrl+S** per controllare e confermare. Nella finestra principale **Ctrl+Z** annulla l’intero gruppo.
+
+PGEdit verifica l’impronta del file, la codifica e gli ID. Conserva il foglio nascosto **PGEdit**. Sono supportate solo le cartelle esportate dall’editor, senza macro. Non occorre installare Excel per usare PGEdit.
+
 ## Compatibilità dei file
 
 L’editor controlla la struttura del file. **La versione del gioco e la codifica dei nomi non vengono rilevate automaticamente.** La lingua dell’interfaccia è indipendente dalla codifica.

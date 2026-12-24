@@ -81,6 +81,37 @@ static class UiProbe
                 Require(File.ReadAllBytes(path).SequenceEqual(edited), "Redo");
                 vm.UndoCommand.Execute(null);
                 Require(File.ReadAllBytes(path).SequenceEqual(src), "Final undo");
+                var openSheet = vm.SheetCommand.ExecuteAsync(null);
+                Pump();
+                var sheet = window.OwnedWindows.OfType<SheetWindow>().Single();
+                var workbook = sheet.ExportWorkbook();
+                using var excel = new ClosedXML.Excel.XLWorkbook(new MemoryStream(workbook));
+                var page = excel.Worksheet("Equipment");
+                Require(page.LastRowUsed()!.RowNumber() == 425, "424 workbook rows");
+                byte[] expected = (byte[])src.Clone();
+                for (int i = 0; i < 424; i++)
+                {
+                    expected[52 + i * 50 + 37] ^= 1;
+                    page.Cell(i + 2, 14).Value = expected[52 + i * 50 + 37];
+                }
+                using var output = new MemoryStream();
+                excel.SaveAs(output);
+                output.Position = 0;
+                sheet.ImportWorkbook(output);
+                Pump();
+                Require(File.ReadAllBytes(path).SequenceEqual(src), "XLSX import wrote before review");
+                void Click(Window w, string caption)
+                {
+                    w.GetVisualDescendants().OfType<Button>().Single(b => Equals(b.Content, caption))
+                        .RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                    Pump();
+                }
+                Click(sheet, new PGEQReader.EquipmentText(tag)["Save"]);
+                Click(sheet.OwnedWindows.OfType<DiffDialog>().Single(), button);
+                Require(openSheet.IsCompletedSuccessfully && File.ReadAllBytes(path).SequenceEqual(expected), "XLSX save 424 units");
+                vm.UndoCommand.Execute(null);
+                Require(File.ReadAllBytes(path).SequenceEqual(src), "XLSX undo 424 units");
+                Console.WriteLine($"PASS sample {n + 1} XLSX 424 units export, edit, import, review, save and undo");
                 Console.WriteLine($"PASS sample {n + 1} headless zh-TW/en/zh-CN/ja/it CP850, {tag} save GB Archer {src[offset]} -> {edited[offset]} at {offset}, backup, undo, redo, undo");
             }
             window.Close();

@@ -1,3 +1,4 @@
+using Avalonia.Platform.Storage;
 using System;
 using System.IO;
 using System.Linq;
@@ -25,11 +26,7 @@ public sealed class SheetWindow : Window
         public string Value { get => _value; set => SetProperty(ref _value, value ?? ""); }
     }
 
-    private static readonly string[] Fields = {
-        "Name", "SoftAttack", "HardAttack", "AirAttack", "NavalAttack", "GroundDefense",
-        "AirDefense", "CloseDefense", "Initiative", "Range", "Spotting", "Movement",
-        "Fuel", "Ammunition", "Cost", "LevelPression", "InitForce"
-    };
+    private static readonly string[] Fields = EquipmentWorkbook.Fields;
 
     private static readonly System.Reflection.PropertyInfo[] Properties =
         Array.ConvertAll(Fields, field => typeof(UnitDto).GetProperty(field)!);
@@ -101,9 +98,22 @@ public sealed class SheetWindow : Window
         bar.Children.Add(_status);
         var root = new DockPanel { Margin = new Thickness(16) };
         var help = new TextBlock { Text = Ui.Text["SheetHelp"], TextWrapping = global::Avalonia.Media.TextWrapping.Wrap, Margin = new Thickness(0,0,0,12) };
-        DockPanel.SetDock(help, Dock.Top);
+        var export = new Button { Name = "ExportExcel", Content = Ui.Text["ExportExcel"], Classes = { "ghost" } };
+        var import = new Button { Name = "ImportExcel", Content = Ui.Text["ImportExcel"], Classes = { "primary" } };
+        export.Click += async (_, _) => await ChooseWorkbook(true);
+        import.Click += async (_, _) => await ChooseWorkbook(false);
+        var tools = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
+        tools.Children.Add(export);
+        tools.Children.Add(import);
+        var top = new DockPanel { Margin = new Thickness(0, 0, 0, 12) };
+        help.Margin = new Thickness(0, 0, 14, 0);
+        help.VerticalAlignment = VerticalAlignment.Center;
+        DockPanel.SetDock(tools, Dock.Right);
+        top.Children.Add(tools);
+        top.Children.Add(help);
+        DockPanel.SetDock(top, Dock.Top);
         DockPanel.SetDock(bar, Dock.Bottom);
-        root.Children.Add(help);
+        root.Children.Add(top);
         root.Children.Add(bar);
         root.Children.Add(_grid);
         Content = root;
@@ -117,6 +127,85 @@ public sealed class SheetWindow : Window
                 _status.Text = Ui.Text["Save"] + " / " + Ui.Text["Discard"];
             }
         };
+    }
+
+    private static readonly FilePickerFileType Excel = new("Excel (*.xlsx)") { Patterns = new[] { "*.xlsx" } };
+
+    public byte[] ExportWorkbook()
+    {
+        if (!_grid.CommitEdit()) throw new InvalidDataException(Ui.Text["WorkbookInvalid"]);
+        var rows = _rows.Select(r => r.Cells.Select(c => c.Value).ToArray()).ToArray();
+        ValidateRows(rows);
+        return EquipmentWorkbook.Export(rows, _file.SourceHash, _file.CodePage, Ui.Text);
+    }
+
+    private void ValidateRows(string[][] rows)
+    {
+        for (int i = 0; i < rows.Length; i++)
+            for (int j = 0; j < Fields.Length; j++)
+                if (Error(i, j, rows[i][j]) is { } error)
+                    throw new InvalidDataException(error);
+    }
+
+    public void ImportWorkbook(Stream input)
+    {
+        if (!_grid.CommitEdit() || _rows.Any(r => r.Dirty))
+            throw new InvalidDataException(Ui.Text["WorkbookPending"]);
+        var rows = EquipmentWorkbook.Import(input, _file.SourceHash, _file.CodePage, _rows.Length);
+        ValidateRows(rows);
+        for (int i = 0; i < rows.Length; i++)
+            for (int j = 0; j < Fields.Length; j++)
+                _rows[i].Cells[j].Value = rows[i][j];
+        var changed = _rows.Where(r => r.Dirty).ToArray();
+        if (changed.Length > 0)
+        {
+            _grid.SelectedItem = changed[0];
+            _grid.ScrollIntoView(changed[0], _grid.Columns[1]);
+        }
+        _status.Text = changed.Length == 0 ? Ui.Text["NoChanges"] : Ui.Format("WorkbookImported", changed.Length);
+    }
+
+    private async Task ChooseWorkbook(bool export)
+    {
+        if (_busy || !_grid.CommitEdit()) return;
+        _busy = true;
+        try
+        {
+            if (export)
+            {
+                var target = await StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
+                {
+                    Title = Ui.Text["ExportExcel"], DefaultExtension = "xlsx",
+                    SuggestedFileName = Path.GetFileNameWithoutExtension(_file.FilePath) + ".xlsx",
+                    FileTypeChoices = new[] { Excel }, ShowOverwritePrompt = true
+                });
+                if (target == null) return;
+                if (!target.Name.EndsWith(".xlsx", StringComparison.OrdinalIgnoreCase))
+                    throw new InvalidDataException(Ui.Text["WorkbookInvalid"]);
+                var bytes = ExportWorkbook();
+                await using (var output = await target.OpenWriteAsync())
+                {
+                    if (output.CanSeek) output.SetLength(0);
+                    await output.WriteAsync(bytes);
+                }
+                _status.Text = Ui.Format("WorkbookExported", _rows.Length, target.Name);
+            }
+            else
+            {
+                if (_rows.Any(r => r.Dirty)) throw new InvalidDataException(Ui.Text["WorkbookPending"]);
+                var files = await StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
+                {
+                    Title = Ui.Text["ImportExcel"], FileTypeFilter = new[] { Excel }, AllowMultiple = false
+                });
+                if (files.Count == 0) return;
+                await using var input = await files[0].OpenReadAsync();
+                ImportWorkbook(input);
+            }
+        }
+        catch (InvalidDataException ex) { _status.Text = ex.Message; }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { _status.Text = Ui.Text["FileError"]; }
+        catch (Exception) { _status.Text = Ui.Text["WorkbookInvalid"]; }
+        finally { _busy = false; }
     }
 
     private async void KeyPressed(object? sender, KeyEventArgs e)
@@ -149,7 +238,7 @@ public sealed class SheetWindow : Window
         int max = StatBounds.Range(Fields[column]).Hard;
         if (!int.TryParse(value, NumberStyles.Integer, CultureInfo.InvariantCulture, out var number) || number < 0 || number > max)
             return Ui.Format("BadCell", row, Ui.Text[Fields[column]], max);
-        if (Fields[column] == "Cost" && number % 12 != 0) return $"#{row:000} " + Ui.Text["SheetHelp"];
+        if (Fields[column] == "Cost" && number % 12 != 0) return Ui.Format("WorkbookCost", row);
         return null;
     }
 
