@@ -377,12 +377,25 @@ try
         Reject<InvalidDataException>(() => sheet.ImportWorkbook(new MemoryStream(originalBook)));
         Check(File.ReadAllBytes(sheetPath).SequenceEqual(source), "import is staged");
         Console.WriteLine($"PASS {tags[language]} XLSX export, import, sorted IDs and pending edit guard");
+        // Closing a modal dialog schedules focus restoration. Focus and settle the
+        // grid before selecting a paste target, as a real cell click does.
+        grid.Focus();
+        Pump();
         grid.SelectedIndex = 0;
         grid.CurrentColumn = grid.Columns[2];
+        Pump();
+        Check(grid.SelectedIndex == 0 && grid.CurrentColumn == grid.Columns[2], "paste target");
         sheet.Clipboard!.SetTextAsync("21\t18\r\n19\t20\r\n").GetAwaiter().GetResult();
         grid.RaiseEvent(new KeyEventArgs { RoutedEvent = InputElement.KeyDownEvent, Key = Key.V, KeyModifiers = KeyModifiers.Control });
-        Pump();
-        Check(gridRows[0].Cells[1].Value == "21" && gridRows[1].Cells[2].Value == "20", "Ctrl+V");
+        var timeout = System.Diagnostics.Stopwatch.StartNew();
+        do
+        {
+            Pump();
+            if (gridRows[0].Cells[1].Value == "21") break;
+            Thread.Sleep(5);
+        } while (timeout.ElapsedMilliseconds < 3000);
+        Check(gridRows[0].Cells[1].Value == "21" && gridRows[1].Cells[2].Value == "20",
+            $"Ctrl+V {tags[language]} row={grid.SelectedIndex} column={grid.CurrentColumn?.DisplayIndex} value={gridRows[0].Cells[1].Value}");
         grid.SelectedIndex = 1;
         grid.CurrentColumn = grid.Columns[1];
         grid.Focus();
